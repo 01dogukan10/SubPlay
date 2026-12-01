@@ -1,0 +1,9 @@
+tur 1: aramadan Tralala -> Tralala
+tur 1: sonraki -> Sarki D
+tur 1: sonraki 2 -> Sarki C
+tur 2: aramadan Tralala -> Tralala
+tur 2: sonraki -> Sarki A
+tur 2: sonraki 2 -> Sarki H
+tur 3: aramadan Tralala -> Tralala
+tur 3: sonraki -> Sarki A
+tur 3: sonraki 2 -> Sarki D
