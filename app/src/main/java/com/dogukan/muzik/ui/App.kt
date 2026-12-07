@@ -792,11 +792,14 @@ private fun LibraryScreen(
     BackHandler(enabled = selecting) { selected = emptySet() }
     fun toggle(id: String) { selected = if (id in selected) selected - id else selected + id }
     var sadeceIndirilen by rememberSaveable { mutableStateOf(false) }
-    val filtered = remember(tracks, query, sira, sadeceIndirilen) {
+    // Aramadan bağımsız tüm liste: aranan şarkıya dokununca sıra bütün kütüphaneden gelsin
+    val tumListe = remember(tracks, sira, sadeceIndirilen) {
+        tracks.sirala(sira).let { l -> if (sadeceIndirilen) l.filter { it.indirildi } else l }
+    }
+    val filtered = remember(tumListe, query) {
         val q = ara(query.trim())
-        val sorted = tracks.sirala(sira).let { l -> if (sadeceIndirilen) l.filter { it.indirildi } else l }
-        if (q.isEmpty()) sorted
-        else sorted.filter { ara(it.title).contains(q) || ara(it.artist).contains(q) || (it.album?.let { a -> ara(a).contains(q) } == true) }
+        if (q.isEmpty()) tumListe
+        else tumListe.filter { ara(it.title).contains(q) || ara(it.artist).contains(q) || (it.album?.let { a -> ara(a).contains(q) } == true) }
     }
 
     // Aşağı kaydırınca üstteki başlık, arama ve çal düğmeleri gizlenir; yukarı kaydırınca geri gelir
@@ -968,7 +971,14 @@ private fun LibraryScreen(
             }
             itemsIndexed(filtered, key = { _, t -> t.id }) { i, t ->
                 TrackRow(t, coverOf(t), playing = t.id == currentId,
-                    onClick = { if (selecting) toggle(t.id) else onPlay(filtered, i, null) },
+                    onClick = {
+                        when {
+                            selecting -> toggle(t.id)
+                            // Arama yapılmışsa: şarkı çalar, sonrası arama sonuçlarından değil tüm kütüphaneden gelir
+                            query.isNotBlank() -> onPlay(tumListe, tumListe.indexOfFirst { it.id == t.id }.coerceAtLeast(0), null)
+                            else -> onPlay(filtered, i, null)
+                        }
+                    },
                     selected = if (selecting) t.id in selected else null,
                     onLongClick = { toggle(t.id) },
                     menu = { close -> menu(t, close) })

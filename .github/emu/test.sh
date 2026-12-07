@@ -50,17 +50,21 @@ adb shell am force-stop $PKG; bekle 2
 mkdir -p /tmp/ses
 python3 - <<'PY'
 import wave, math, struct
-for ad, f in [("A",440),("B",550),("C",660),("D",770)]:
+for ad, f in [("A",440),("B",550),("C",660),("D",770),("E",880),("F",990),("G",330),("H",370)]:
     w = wave.open(f"/tmp/ses/{ad}.wav", "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000)
     w.writeframes(b"".join(struct.pack("<h", int(8000*math.sin(2*math.pi*f*i/16000))) for i in range(16000*120)))
     w.close()
 PY
-for ad in A B C D; do adb push /tmp/ses/$ad.wav /sdcard/Android/data/$PKG/files/Music/$ad.wav >/dev/null && echo "itildi $ad"; done
+for ad in A B C D E F G H; do adb push /tmp/ses/$ad.wav /sdcard/Android/data/$PKG/files/Music/$ad.wav >/dev/null && echo "itildi $ad"; done
 cat > /tmp/ses/library.json <<'JS'
 [{"id":"t1","title":"Sarki A","artist":"Taylor Swift","fileName":"A.wav","sourceUrl":"","addedAt":4},
  {"id":"t2","title":"Sarki B","artist":"Tarkan","fileName":"B.wav","sourceUrl":"","addedAt":3},
  {"id":"t3","title":"Sarki C","artist":"Drake","fileName":"C.wav","sourceUrl":"","addedAt":2},
- {"id":"t4","title":"Sarki D","artist":"Billie Eilish","fileName":"D.wav","sourceUrl":"","addedAt":1}]
+ {"id":"t4","title":"Sarki D","artist":"Billie Eilish","fileName":"D.wav","sourceUrl":"","addedAt":1},
+ {"id":"t5","title":"Tralala","artist":"Manifest","fileName":"E.wav","sourceUrl":"","addedAt":0},
+ {"id":"t6","title":"Tram Yolu","artist":"Murray Gold","fileName":"F.wav","sourceUrl":"","addedAt":0},
+ {"id":"t7","title":"Sarki G","artist":"Sezen Aksu","fileName":"G.wav","sourceUrl":"","addedAt":0},
+ {"id":"t8","title":"Sarki H","artist":"Duman","fileName":"H.wav","sourceUrl":"","addedAt":0}]
 JS
 adb push /tmp/ses/library.json /data/local/tmp/library.json >/dev/null
 adb shell "run-as $PKG cp /data/local/tmp/library.json files/library.json" && echo "kütüphane yazıldı"
@@ -68,42 +72,16 @@ calan() { adb shell dumpsys media_session | grep -m1 -o "description=[^,]*" | se
 kayit() { echo "$1 -> $(calan)" | tee -a $OUT/gecisler.txt; }
 
 adb shell am start -n $PKG/$ACT; bekle 8; sistemPenceresi; foto kutuphane
-# 35 sn çal, sonraki: istatistiğe girsin
-bas "Sarki A"; bekle 36; bas "Sonraki" son; bekle 3; kayit "A dinlendi, B'ye geçildi"
-# Listeler: yeni çıkanlar + son çalınanlar
-bas "Listeler"; bekle 20; foto listeler_yeni_cikanlar
-# İstatistik -> yıllık özet
-bas "İstatistikler"; bekle 3; bas "Yıllık özet"; bekle 3; foto yillik_ozet
-bas "Kapat"; bekle 1; adb shell input keyevent KEYCODE_BACK; bekle 2
-# Ayarlar: gizli dinleme, kalite, müzikle uyan
-bas "Ayarlar"; bekle 2
-for k in 1 2 3; do adb shell input swipe 540 1700 540 700 400; bekle 1; done
-foto ayarlar_oynatma
-bas "Müzikle uyan"; bekle 2; foto muzikle_uyan
-for k in 1 2; do adb shell input swipe 540 1700 540 900 400; bekle 1; done
-bas "Ekolayzır"; bekle 3; foto ekolayzir
-adb shell input keyevent KEYCODE_BACK; bekle 2
-adb shell "run-as $PKG cat shared_prefs/ayarlar.xml" > $OUT/ayarlar.xml 2>&1
-# Gerçek alarm: 2 dakika sonrasına kur, uygulamayı arka planda öldür, alarm çalsın
-adb shell am force-stop $PKG; bekle 2
-SAAT=$(adb shell date -d "@\$(( \$(date +%s) + 150 ))" +%H 2>/dev/null | tr -d '\r'); DK=$(adb shell date -d "@\$(( \$(date +%s) + 150 ))" +%M 2>/dev/null | tr -d '\r')
-echo "alarm $SAAT:$DK (şimdi $(adb shell date +%H:%M:%S | tr -d '\r'))" | tee -a $OUT/gecisler.txt
-adb shell "run-as $PKG cat shared_prefs/ayarlar.xml" > /tmp/ay.xml
-python3 - "$SAAT" "$DK" <<'PY'
-import re,sys
-x=open('/tmp/ay.xml').read()
-x=re.sub(r'<int name="uyan_saat" value="\d+" />', f'<int name="uyan_saat" value="{int(sys.argv[1])}" />', x)
-x=re.sub(r'<int name="uyan_dk" value="\d+" />', f'<int name="uyan_dk" value="{int(sys.argv[2])}" />', x)
-open('/tmp/ay.xml','w').write(x)
-PY
-adb push /tmp/ay.xml /data/local/tmp/ay.xml >/dev/null
-adb shell "run-as $PKG cp /data/local/tmp/ay.xml shared_prefs/ayarlar.xml"
-adb shell am start -n $PKG/$ACT; bekle 8
-adb shell dumpsys alarm | grep -A2 "com.subplay.muzik" | head -6 >> $OUT/gecisler.txt
-adb shell input keyevent KEYCODE_HOME; bekle 3
-adb shell am kill $PKG; bekle 2
-bekle 170; kayit "alarm sonrası çalan"
-adb shell dumpsys media_session | grep -m2 -E "state=PlaybackState" >> $OUT/gecisler.txt
+# "tra" diye ara, Tralala'ya dokun: sonrası sadece arama sonucu (Tram Yolu) değil, tüm kütüphaneden gelmeli
+bas "Karışık kapalı"; bekle 2
+for tur in 1 2 3; do
+  bas "Kütüphanede ara"; bekle 1; adb shell input text "tra"; bekle 2; adb shell input keyevent KEYCODE_BACK; bekle 1
+  [ $tur = 1 ] && foto arama
+  bas "Tralala"; bekle 3; kayit "tur $tur: aramadan Tralala"
+  bas "Sonraki" son; bekle 3; kayit "tur $tur: sonraki"
+  bas "Sonraki" son; bekle 3; kayit "tur $tur: sonraki 2"
+  bas "Temizle"; bekle 1
+done
 kill $LOGPID 2>/dev/null
 grep -E "AndroidRuntime|FATAL|$PKG|SubPlay|yt-dlp|youtubedl" $OUT/logcat.txt | tail -400 > $OUT/logcat_ozet.txt
 exit 0
