@@ -213,25 +213,25 @@ object BilgisayarEsitleme {
 
     // ---------------- Eşitleme ----------------
 
-    private fun sarkiJson(t: Track) = JSONObject().put("id", t.id).put("title", t.title).put("artist", t.artist)
+    internal fun sarkiJson(t: Track) = JSONObject().put("id", t.id).put("title", t.title).put("artist", t.artist)
         .put("fileName", t.fileName).put("sourceUrl", t.sourceUrl).put("addedAt", t.addedAt)
         .put("cover", t.cover ?: "").put("videoId", t.videoId ?: "").put("album", t.album ?: "")
         .apply { t.kazancDb?.let { put("kazanc", it.toDouble()) } }
 
-    private fun sarkiOku(o: JSONObject) = Track(o.getString("id"), o.optString("title"), o.optString("artist"), "", o.optString("sourceUrl"),
+    internal fun sarkiOku(o: JSONObject) = Track(o.getString("id"), o.optString("title"), o.optString("artist"), "", o.optString("sourceUrl"),
         o.optLong("addedAt"), null, o.optString("videoId").ifBlank { null }, o.optString("album").ifBlank { null },
         if (o.has("kazanc")) o.optDouble("kazanc").toFloat() else null)
 
-    private fun listeJson(p: Playlist) = JSONObject().put("id", p.id).put("name", p.name).put("trackIds", JSONArray(p.trackIds))
+    internal fun listeJson(p: Playlist) = JSONObject().put("id", p.id).put("name", p.name).put("trackIds", JSONArray(p.trackIds))
         .put("cover", "").put("kaynak", p.kaynak ?: "").apply { p.karisim?.let { put("karisim", JSONArray(it)) } }
 
-    private fun listeOku(o: JSONObject): Playlist {
+    internal fun listeOku(o: JSONObject): Playlist {
         val ids = o.optJSONArray("trackIds") ?: JSONArray()
         return Playlist(o.getString("id"), o.optString("name"), (0 until ids.length()).map { ids.getString(it) }, null,
             o.optString("kaynak").ifBlank { null }, o.optJSONArray("karisim")?.let { k -> (0 until k.length()).map { k.getString(it) } })
     }
 
-    private fun <T> dizi(a: JSONArray?, f: (JSONObject) -> T): List<T> =
+    internal fun <T> dizi(a: JSONArray?, f: (JSONObject) -> T): List<T> =
         if (a == null) emptyList() else (0 until a.length()).mapNotNull { i -> a.optJSONObject(i)?.let { runCatching { f(it) }.getOrNull() } }
 
     private fun metinler(a: JSONArray?): Set<String> = if (a == null) emptySet() else (0 until a.length()).map { a.getString(it) }.toSet()

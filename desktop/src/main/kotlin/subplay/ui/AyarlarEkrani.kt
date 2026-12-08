@@ -92,7 +92,7 @@ fun AyarlarEkrani() {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         BaslikSatiri("Ayarlar", "SubPlay ${Sistem.surum}")
 
-        AyarBolumu("Telefonla eşitleme") {
+        AyarBolumu("Telefonla eşitleme (aynı Wi-Fi)") {
             Text("Telefon ve bilgisayar aynı Wi-Fi'deyken kütüphane, listeler, beğeniler, podcast abonelikleri ve istatistikler kendiliğinden eşitlenir.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             AyarSatiri("Eşitleme açık", null, esAcik) { Ayarlar.esitlemeAcik.value = it; if (it) Esitleme.baslat() else Esitleme.durdur() }
@@ -114,6 +114,8 @@ fun AyarlarEkrani() {
             if (sonEs > 0) Text("Bu oturumda son eşitleme: ${tarih.format(Date(sonEs))}", style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
         }
+
+        AyarBolumu("GitHub ile eşitle (her yerden)") { GitHubEsitlemeAyari() }
 
         AyarBolumu("Görünüm") {
             Text("Vurgu rengi")
@@ -248,3 +250,82 @@ fun Ekolayzir() {
 
 /** Kaydırıcıyı dikey göstermek için -90° döndür. */
 fun Modifier.graphicsLayerRotate(): Modifier = this.then(Modifier.graphicsLayer(rotationZ = -90f))
+
+
+@Composable
+fun GitHubEsitlemeAyari() {
+    val kapsam = rememberCoroutineScope()
+    val bagli by subplay.GistEsitleme.bagli.collectAsState()
+    val hesap by subplay.GistEsitleme.hesap.collectAsState()
+    val son by subplay.GistEsitleme.sonEsitleme.collectAsState()
+    val durum by subplay.GistEsitleme.durum.collectAsState()
+    val tarih = remember { SimpleDateFormat("d MMM HH:mm", subplay.TR) }
+    Text("Telefon ve bilgisayar farklı ağlarda (mobil veride, başka Wi-Fi'de) olsa da eşitlenir. Veriler kendi GitHub hesabında, sadece senin görebildiğin gizli bir notta durur. Şarkı dosyaları aktarılmaz; karşı taraf şarkıyı YouTube'dan çalar.",
+        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Spacer(Modifier.height(8.dp))
+    if (bagli) {
+        Text("✓ Bağlı: $hesap", fontWeight = FontWeight.Medium)
+        Text(durum.ifBlank { if (son > 0) "Son eşitleme: ${tarih.format(Date(son))}" else "Henüz eşitlenmedi" },
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
+            Button({ kapsam.launch { subplay.GistEsitleme.esitle(sessiz = false) } }) { Text("Şimdi eşitle") }
+            OutlinedButton({ subplay.GistEsitleme.cikisYap() }) { Text("Bağlantıyı kaldır") }
+        }
+    } else {
+        Button({ Diyalog.goster { GitHubBaglanDiyalogu() } }) { Text("GitHub ile bağlan") }
+    }
+}
+
+@Composable
+fun GitHubBaglanDiyalogu() {
+    val kapsam = rememberCoroutineScope()
+    var kod by remember { mutableStateOf<subplay.GitHubGiris.Kod?>(null) }
+    var hata by remember { mutableStateOf<String?>(null) }
+    var token by remember { mutableStateOf("") }
+    var elle by remember { mutableStateOf(!subplay.GitHubGiris.hazir) }
+    LaunchedEffect(elle) {
+        if (elle) return@LaunchedEffect
+        runCatching {
+            val k = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { subplay.GitHubGiris.kodAl() }
+            kod = k
+            webAc(k.adres)
+            val t = subplay.GitHubGiris.bekle(k)
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { subplay.GistEsitleme.tokenIleBaglan(t) }
+            Diyalog.kapat()
+            Mesajlar.goster("GitHub'a bağlandı, eşitleniyor…")
+        }.onFailure { hata = it.message }
+    }
+    AlertDialog(
+        onDismissRequest = Diyalog::kapat,
+        title = { Text("GitHub ile bağlan") },
+        text = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                if (!elle) {
+                    Text("Tarayıcıda açılan GitHub sayfasına bu kodu yaz ve onayla:")
+                    Text(kod?.kullaniciKodu ?: "…", fontSize = 40.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp,
+                        color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(vertical = 16.dp))
+                    kod?.let { k -> TextButton({ webAc(k.adres) }) { Text(k.adres) } }
+                    Text("Onaylayınca bu pencere kendiliğinden kapanır.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    TextButton({ elle = true }) { Text("Kod yerine anahtar (token) gir") }
+                } else {
+                    Text("GitHub → Settings → Developer settings → Personal access tokens (classic) → yalnızca \"gist\" izniyle bir anahtar oluştur ve buraya yapıştır.",
+                        style = MaterialTheme.typography.bodySmall)
+                    TextButton({ webAc("https://github.com/settings/tokens/new?scopes=gist&description=SubPlay") }) { Text("Anahtar sayfasını aç") }
+                    androidx.compose.material3.OutlinedTextField(token, { token = it }, singleLine = true, label = { Text("Anahtar") }, modifier = Modifier.fillMaxWidth())
+                }
+                hata?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp)) }
+            }
+        },
+        confirmButton = {
+            if (elle) TextButton({
+                hata = null
+                kapsam.launch {
+                    runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { subplay.GistEsitleme.tokenIleBaglan(token) } }
+                        .onSuccess { Diyalog.kapat(); Mesajlar.goster("GitHub'a bağlandı, eşitleniyor…") }
+                        .onFailure { hata = it.message }
+                }
+            }, enabled = token.isNotBlank()) { Text("Bağlan") }
+        },
+        dismissButton = { TextButton(Diyalog::kapat) { Text("Vazgeç") } },
+    )
+}

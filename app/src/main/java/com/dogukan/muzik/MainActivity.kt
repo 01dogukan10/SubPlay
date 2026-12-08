@@ -27,6 +27,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         handleIntent(intent)
         com.dogukan.muzik.data.BilgisayarEsitleme.baslat(this)
+        com.dogukan.muzik.data.GistEsitleme.baslat(this)
 
         // Bildirim iznini sadece bir kez sor
         val prefs = getSharedPreferences("ayarlar", MODE_PRIVATE)
@@ -70,10 +71,12 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         // Bilgisayarla eşitleme: açılınca eşitle, açıkken bilgisayardaki değişiklikleri dinle
         com.dogukan.muzik.data.BilgisayarEsitleme.dinlemeyiBaslat()
+        com.dogukan.muzik.data.GistEsitleme.onPlandaBaslat()
     }
 
     override fun onStop() {
         com.dogukan.muzik.data.BilgisayarEsitleme.dinlemeyiDurdur()
+        com.dogukan.muzik.data.GistEsitleme.onPlandaDurdur()
         super.onStop()
     }
 

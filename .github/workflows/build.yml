@@ -113,7 +113,7 @@ jobs:
       - run: ls -la cikti
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ steps.surum.outputs.no }}
+          tag_name: ${{ steps.surum.outputs.no }}
           name: Sürüm ${{ steps.surum.outputs.no }}
           body: ${{ steps.not.outputs.metin }}
           files: |

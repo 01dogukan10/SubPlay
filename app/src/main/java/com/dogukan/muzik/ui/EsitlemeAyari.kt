@@ -135,3 +135,81 @@ fun BilgisayarEsitlemeAyari() {
         )
     }
 }
+
+
+/** Ayarlar → Bilgisayarla eşitle (her yerden): GitHub'daki gizli not üzerinden. */
+@Composable
+fun GitHubEsitlemeAyari() {
+    val scope = rememberCoroutineScope()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val g = com.dogukan.muzik.data.GistEsitleme
+    val bagli by g.bagli.collectAsState()
+    val hesap by g.hesap.collectAsState()
+    val durum by g.durum.collectAsState()
+    val son by g.sonEsitleme.collectAsState()
+    var kod by remember { mutableStateOf<com.dogukan.muzik.data.GistEsitleme.Kod?>(null) }
+    var bekliyor by remember { mutableStateOf(false) }
+    var calisiyor by remember { mutableStateOf(false) }
+    var hata by remember { mutableStateOf<String?>(null) }
+    var is_ by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+
+    fun ac(url: String) = runCatching {
+        ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Text(
+            "Telefon ve bilgisayar farklı ağlarda (mobil veride, başka Wi-Fi'de) olsa da eşitlenir. Veriler kendi GitHub hesabında, sadece senin görebildiğin gizli bir notta durur. İki cihazda da bir kez bağlanman yeterli.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (bagli) {
+            ListItem(
+                colors = transparentRow(),
+                headlineContent = { Text("✓ GitHub: $hesap") },
+                supportingContent = { Text(durum.ifBlank { if (son > 0) "Son eşitleme: " + DateUtils.getRelativeTimeSpanString(son).toString() else "Henüz eşitlenmedi" }) },
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Button({
+                    calisiyor = true; hata = null
+                    scope.launch { runCatching { g.esitle(sessiz = false) }.onFailure { hata = it.message }; calisiyor = false }
+                }, enabled = !calisiyor) { Text("Şimdi eşitle") }
+                OutlinedButton({ g.cikisYap() }) { Text("Bağlantıyı kaldır") }
+                if (calisiyor) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
+            }
+        } else {
+            Button({
+                hata = null; bekliyor = true
+                is_ = scope.launch {
+                    runCatching {
+                        val k = g.kodAl()
+                        kod = k
+                        g.onayBekle(k)
+                    }.onFailure { if (it !is kotlinx.coroutines.CancellationException) hata = it.message }
+                    kod = null; bekliyor = false
+                }
+            }, enabled = !bekliyor, modifier = Modifier.padding(top = 10.dp)) { Text("GitHub ile bağlan") }
+        }
+        hata?.let { Text(it, Modifier.padding(top = 6.dp), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+    }
+
+    kod?.let { k ->
+        val pano = androidx.compose.ui.platform.LocalClipboardManager.current
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text("GitHub ile bağlan") },
+            text = {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                    Text("GitHub'ı açıp bu kodu yaz ve onayla. Kod panoya kopyalandı.")
+                    Text(k.kullaniciKodu, style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(vertical = 16.dp))
+                    Text("Onaylayınca bu pencere kendiliğinden kapanır.", style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            confirmButton = {
+                TextButton({ pano.setText(androidx.compose.ui.text.AnnotatedString(k.kullaniciKodu)); ac(k.adres) }) { Text("GitHub'ı aç") }
+            },
+            dismissButton = { TextButton({ is_?.cancel(); kod = null; bekliyor = false }) { Text("Vazgeç") } },
+        )
+        androidx.compose.runtime.LaunchedEffect(k) { pano.setText(androidx.compose.ui.text.AnnotatedString(k.kullaniciKodu)) }
+    }
+}

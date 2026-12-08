@@ -125,6 +125,29 @@ object Kutuphane {
         surum.value++
     }
 
+    /**
+     * GitHub eşitlemesinden gelen durumu uygular: kimliği değişenler yeniden adlandırılır, var olanların
+     * dosya ve kapağı yerinde kalır, olmayanlar internetten çalınacak şekilde eklenir, listede olmayanlar silinir.
+     */
+    fun esitlemeUygula(gelen: List<Track>, listeler: List<Playlist>, idEsle: Map<String, String>) {
+        val yeniler: List<Track>
+        synchronized(kilit) {
+            val yerel = _tracks.value.map { t -> idEsle[t.id]?.let { t.copy(id = it) } ?: t }
+                .groupBy { it.id }.mapValues { (_, l) -> l.maxByOrNull { if (it.indirildi) 1 else 0 }!! }
+            val sonuc = gelen.map { g -> yerel[g.id]?.let { y -> g.copy(fileName = y.fileName, cover = y.cover, kazancDb = g.kazancDb ?: y.kazancDb) } ?: g.copy(fileName = "", cover = null) }
+            val kalan = sonuc.mapTo(HashSet()) { it.id }
+            val silinen = yerel.values.filter { it.id !in kalan }
+            val eskiKapak = _playlists.value.associate { it.id to it.cover }
+            if (sonuc == _tracks.value && listeler.map { it.copy(cover = eskiKapak[it.id]) } == _playlists.value) return
+            _tracks.value = sonuc
+            _playlists.value = listeler.map { it.copy(cover = eskiKapak[it.id]) }
+            sarkilariKaydet(); listeleriKaydet()
+            silinen.forEach { t -> dosya(t)?.delete(); t.cover?.let { File(Yollar.kapaklar, it).delete() } }
+            yeniler = sonuc.filter { it.id !in yerel }
+        }
+        yeniler.filter { it.videoId != null }.let { l -> if (l.isNotEmpty()) arkaPlan.launch { l.forEach { ytKapagiIndir(it.id, it.videoId!!) } } }
+    }
+
     /** Eşitlemeden gelen durumu uygular. */
     fun disaridanAyarla(sarkilar: List<Track>, listeler: List<Playlist>) = synchronized(kilit) {
         _tracks.value = sarkilar
@@ -780,11 +803,14 @@ object Kutuphane {
     /** İndirilmemiş şarkının çalınacak adresi. */
     suspend fun akisAdresi(t: Track): String {
         t.videoId?.let { return Ytdlp.akisAdresi(it) }
-        val src = t.sourceUrl
-        if (src.isBlank()) throw IOException("Şarkının kaynağı bilinmiyor")
+        val src = t.sourceUrl.ifBlank { "dosya:" }
         if (src.startsWith("http") && !Ytdlp.youtubeMu(src)) return src
-        // "ytsearch1:..." -> videoyu bul, kaydet
-        val vid = if (src.startsWith("ytsearch")) aramaIdBul(src.removePrefix("ytsearch1:")) else Ytdlp.ytId(src)
+        // "ytsearch1:..." -> videoyu bul, kaydet. Başka cihazdan gelen yerel dosya ise YouTube'da adıyla ara.
+        val vid = when {
+            src.startsWith("ytsearch") -> aramaIdBul(src.removePrefix("ytsearch1:"))
+            Ytdlp.youtubeMu(src) -> Ytdlp.ytId(src)
+            else -> aramaIdBul(listOf(t.artist, t.title).filter { it.isNotBlank() }.joinToString(" - ") + " audio")
+        }
         vid ?: throw IOException("Şarkı YouTube'da bulunamadı")
         sarkiGuncelle(t.id) { it.copy(videoId = vid) }
         if (t.cover == null) arkaPlan.launch { kapakKaydet(t.id, ytKapak(vid))?.let { c -> sarkiGuncelle(t.id) { it.copy(cover = c) } } }

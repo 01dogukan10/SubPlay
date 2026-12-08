@@ -339,7 +339,9 @@ fun SettingsScreen(
             )
         }
 
-        Section("Bilgisayarla eşitle") { BilgisayarEsitlemeAyari() }
+        Section("Bilgisayarla eşitle (her yerden)") { GitHubEsitlemeAyari() }
+
+        Section("Bilgisayarla eşitle (aynı Wi-Fi)") { BilgisayarEsitlemeAyari() }
 
         Section("Yedek / taşıma") {
             val exportPicker = androidx.activity.compose.rememberLauncherForActivityResult(

@@ -528,6 +528,14 @@ object Oynatici {
         kuyruguKaydet()
     }
 
+    /** Eşitlemede kimliği değişen şarkıları sırada da güncelle. */
+    fun kimlikleriDegistir(esle: Map<String, String>) {
+        if (esle.isEmpty()) return
+        _sira.value = _sira.value.map { o -> o.trackId?.let { esle[it] }?.let { o.copy(trackId = it) } ?: o }
+        _simdi.value = _simdi.value?.let { o -> o.trackId?.let { esle[it] }?.let { o.copy(trackId = it) } ?: o }
+        kuyruguKaydet()
+    }
+
     fun tekrarDegistir() { Ayarlar.tekrar.value = (Ayarlar.tekrar.value + 1) % 3 }
 
     // ================= Akıllı karıştırma ve radyo =================

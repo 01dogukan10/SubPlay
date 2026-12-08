@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.MergeType
+import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.QueueMusic
 import androidx.compose.material.icons.filled.Search
@@ -99,6 +100,10 @@ private const val TEK_PORT = 47389
 
 /** Pencereyi öne getirme isteği (ikinci kez açılınca, tepsiden, KDE medya denetiminden). */
 val gosterIstegi = kotlinx.coroutines.flow.MutableStateFlow(0)
+/** Pencere açık mı (tepsiden gizlenip açılabilir). */
+val pencereGorunur = kotlinx.coroutines.flow.MutableStateFlow(true)
+/** Uygulamadan çıkma isteği (tepsi menüsü, Çıkış düğmesi). */
+val cikisIstegi = kotlinx.coroutines.flow.MutableStateFlow(false)
 
 /** Aynı anda iki SubPlay açılmasın. */
 private fun tekOrnek(): Boolean = runCatching {
@@ -140,17 +145,20 @@ fun main() {
     LinuxKisayol.olustur()
     Oynatici.baslat()
     Esitleme.baslat()
+    GistEsitleme.baslat()
     PodcastRepo.zamanla()
     Kutuphane.acilistaYenile()
     Guncelleme.zamanla()
     Mpris.baslat()
+    Tepsi.baslat()
     MedyaTuslari.baslat()
     arkaPlan.launch { runCatching { Ytdlp.hazirla(); Ytdlp.gerekirseGuncelle() } }
     Runtime.getRuntime().addShutdownHook(Thread { runCatching { Oynatici.kapat(); PodcastRepo.kaydetSimdi(); Ayarlar.kaydet(); MedyaTuslari.durdur() } })
 
     application {
         val ikon = remember { runCatching { BitmapPainter(Thread.currentThread().contextClassLoader.getResourceAsStream("ikon.png")!!.use(::loadImageBitmap)) }.getOrNull() }
-        var gorunur by remember { mutableStateOf(true) }
+        val gorunur by pencereGorunur.collectAsState()
+        val kdeTepsi by Tepsi.aktif.collectAsState()
         val pencereBilgi = remember { runCatching { JSONObject(Ayarlar.sonPencere.value) }.getOrNull() }
         // Pencere ekrandan büyük olmasın (küçük ekranlı dizüstüler)
         val ekran = remember { runCatching { java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds }.getOrNull() }
@@ -165,7 +173,7 @@ fun main() {
         val simdi by Oynatici.simdi.collectAsState()
         val tepsiKapat by Ayarlar.trayKapat.collectAsState()
         LaunchedEffect(Unit) { Mpris.pencereyiGoster = { gosterIstegi.value++ } }
-        LaunchedEffect(Unit) { gosterIstegi.collect { if (it > 0) { gorunur = true; durum.isMinimized = false } } }
+        LaunchedEffect(Unit) { gosterIstegi.collect { if (it > 0) { pencereGorunur.value = true; durum.isMinimized = false } } }
 
         fun cikis() {
             runCatching {
@@ -173,11 +181,12 @@ fun main() {
                     .put("x", durum.position.x.value.toInt()).put("y", durum.position.y.value.toInt())
                     .put("buyuk", durum.placement == WindowPlacement.Maximized).toString()
             }
-            Oynatici.kapat(); PodcastRepo.kaydetSimdi(); Ayarlar.kaydet(); Esitleme.durdur(); MedyaTuslari.durdur(); Mpris.durdur()
+            Oynatici.kapat(); PodcastRepo.kaydetSimdi(); Ayarlar.kaydet(); Esitleme.durdur(); MedyaTuslari.durdur(); Mpris.durdur(); Tepsi.durdur()
             exitApplication()
         }
+        LaunchedEffect(Unit) { cikisIstegi.collect { if (it) cikis() } }
 
-        if (isTraySupported && ikon != null) {
+        if (isTraySupported && ikon != null && !kdeTepsi) {
             Tray(
                 icon = ikon,
                 tooltip = simdi?.let { "${it.baslik} — ${it.sanatci}" } ?: "SubPlay",
@@ -195,7 +204,7 @@ fun main() {
         }
 
         Window(
-            onCloseRequest = { if (tepsiKapat && isTraySupported) gorunur = false else cikis() },
+            onCloseRequest = { if (tepsiKapat && (isTraySupported || kdeTepsi)) pencereGorunur.value = false else cikis() },
             state = durum,
             visible = gorunur,
             title = simdi?.let { "${it.baslik} · ${it.sanatci} — SubPlay" } ?: "SubPlay",
@@ -325,6 +334,7 @@ private fun YanMenu(genislik: androidx.compose.ui.unit.Dp) {
                 ) { Gezinti.git(Sayfa.Liste(p.id)) }
             }
         }
+        MenuOgesi(Icons.Default.PowerSettingsNew, "SubPlay'den çık", false, kucuk = true) { cikisIstegi.value = true }
     }
 }
 

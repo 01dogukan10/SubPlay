@@ -47,6 +47,22 @@ playerctl -p subplay next; sleep 3; echo "sonraki sonrası: $(playerctl -p subpl
 playerctl -p subplay play-pause; sleep 2; echo "duraklat sonrası: $(playerctl -p subplay status 2>&1)" >> $OUT/mpris.txt
 playerctl -p subplay play-pause; sleep 1
 cat $OUT/mpris.txt
+# KDE sistem tepsisi (StatusNotifier + menü)
+SNI=$(gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.ListNames | grep -o "org.kde.StatusNotifierItem-[0-9]*-1" | head -1)
+{
+echo "tepsi adı: $SNI"
+gdbus call --session --dest $SNI --object-path /StatusNotifierItem --method org.freedesktop.DBus.Properties.Get org.kde.StatusNotifierItem Title
+gdbus call --session --dest $SNI --object-path /StatusNotifierItem --method org.freedesktop.DBus.Properties.Get org.kde.StatusNotifierItem Menu
+gdbus call --session --dest $SNI --object-path /StatusNotifierItem --method org.freedesktop.DBus.Properties.Get org.kde.StatusNotifierItem IconPixmap | head -c 120; echo
+gdbus call --session --dest $SNI --object-path /MenuBar --method com.canonical.dbusmenu.GetLayout -- 0 -1 "@as []"
+echo "önce: $(playerctl -p subplay metadata title)"
+gdbus call --session --dest $SNI --object-path /MenuBar --method com.canonical.dbusmenu.Event 4 clicked "<int32 0>" "uint32 0"
+sleep 3; echo "menüden Sonraki sonrası: $(playerctl -p subplay metadata title)"
+gdbus call --session --dest $SNI --object-path /StatusNotifierItem --method org.kde.StatusNotifierItem.Activate 0 0
+sleep 2; echo "sol tık sonrası pencere: $(xdotool search --onlyvisible --name SubPlay | wc -l) görünür"
+gdbus call --session --dest $SNI --object-path /StatusNotifierItem --method org.kde.StatusNotifierItem.Activate 0 0
+sleep 2; echo "ikinci sol tık sonrası pencere: $(xdotool search --onlyvisible --name SubPlay | wc -l) görünür"
+} 2>&1 | tee $OUT/tepsi.txt
 tik 80 425; foto 03b-liste 3
 tik 130 78; sleep 2; xdotool mousemove 500 300 click 3; foto 03c-sagtik 2; xdotool key Escape
 tik 130 166; foto 04-listeler 3
@@ -104,5 +120,8 @@ xdotool search --name "SubPlay" windowminimize 2>/dev/null; sleep 1
 timeout 25 $APP > $OUT/ikinci.log 2>&1; echo "IKINCI_ACILIS cikis=$?"
 foto 11-ikinci-acilis 3
 cp $VERI/*.json $OUT/ 2>/dev/null
-kill $PID; sleep 2
+# Tepsi menüsünden Çıkış
+gdbus call --session --dest $SNI --object-path /MenuBar --method com.canonical.dbusmenu.Event 7 clicked "<int32 0>" "uint32 0" >/dev/null 2>&1
+sleep 6; if kill -0 $PID 2>/dev/null; then echo "CIKIS: HATA (hala acik)"; kill $PID; else echo "CIKIS: TAMAM"; fi
+sleep 2
 cat $OUT/uygulama.log | tail -50

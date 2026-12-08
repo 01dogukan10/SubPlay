@@ -730,8 +730,10 @@ class MusicRepository private constructor(private val ctx: Context) {
         val t = _tracks.value.find { it.id == trackId }
             ?: kimlikTakma[trackId]?.let { y -> _tracks.value.find { it.id == y } }
             ?: throw IOException("Şarkı kütüphanede yok")
-        val src = t.videoId?.let { "https://www.youtube.com/watch?v=$it" } ?: t.sourceUrl
-        if (src.isBlank()) throw IOException("Şarkının kaynağı bilinmiyor")
+        // Başka cihazdan gelen (orada yerel dosya olan) şarkı: YouTube'da adıyla ara
+        val src = t.videoId?.let { "https://www.youtube.com/watch?v=$it" }
+            ?: t.sourceUrl.takeIf { it.startsWith("http") || it.startsWith("ytsearch") }
+            ?: "ytsearch1:${listOf(t.artist, t.title).filter { it.isNotBlank() }.joinToString(" - ")} audio"
         if (src.startsWith("http") && !isYouTube(src)) return src // doğrudan dosya linki
         kotlinx.coroutines.runBlocking { ensureYt() }
         val req = YoutubeDLRequest(src).apply {
@@ -1753,6 +1755,13 @@ class MusicRepository private constructor(private val ctx: Context) {
         saveTracks(); savePlaylists()
         silinen.forEach { t -> if (t.indirildi) fileOf(t).delete(); t.cover?.let { File(coversDir, it).delete() } }
         yeni.filter { it.id !in yerel }
+    }
+
+    /** Eşitlemeyle gelen YouTube şarkılarının kapağını indir. */
+    fun eksikKapaklariIndir(l: List<Track>) {
+        val x = l.filter { it.cover == null && it.videoId != null }
+        if (x.isEmpty()) return
+        scope.launch { x.forEach { t -> saveCover(t.id, "https://i.ytimg.com/vi/${t.videoId}/hqdefault.jpg")?.let { c -> updateTrack(t.id) { it.copy(cover = c) } } } }
     }
 
     /** Bilgisayardan gelen kapak resmi. */
