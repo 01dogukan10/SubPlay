@@ -13,7 +13,7 @@ En yeni sürümü sağdaki Releases bölümünden indir:
 
   - Android 7+: subplay.apk - "Bilinmeyen uygulama" uyarısında izin ver
   - Windows: SubPlay-…-windows.msi - yönetici izni istemez
-  - Linux: SubPlay-…-linux.tar.gz - bir klasöre aç, SubPlay/bin/SubPlay ile başlat. Ses için mpv gerekir: sudo pacman -S mpv / sudo apt install mpv
+  - Arch Linux: SubPlay-…-linux.tar.gz - bir klasöre aç, SubPlay/bin/SubPlay ile başlat. Ses için mpv gerekir: sudo pacman -S mpv / sudo apt install mpv
   - Debian/Ubuntu: SubPlay-…-linux.deb - mpv burada da gerekir
 
 Yeni sürüm çıkınca uygulama kendisi haber verir ve kurar.
