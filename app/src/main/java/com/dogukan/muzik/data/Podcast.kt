@@ -532,6 +532,39 @@ class PodcastRepo private constructor(private val ctx: Context) {
         liste.filter { it.feed !in abone }
     }
 
+    // ---------------- Bilgisayarla eşitleme ----------------
+
+    fun podcastJson(p: Podcast): JSONObject = JSONObject().put("id", p.id).put("ad", p.ad).put("yazar", p.yazar).put("kapak", p.kapak ?: "")
+        .put("feed", p.feed).put("eklenme", p.eklenme).put("sonKontrol", p.sonKontrol).put("dil", p.dil ?: "")
+        .apply { p.kategori?.let { put("kategori", it) } }
+
+    fun podcastOku(o: JSONObject) = Podcast(o.getString("id"), o.optString("ad"), o.optString("yazar"), o.optString("kapak").ifBlank { null },
+        o.getString("feed"), o.optLong("eklenme"), o.optLong("sonKontrol"),
+        if (o.has("kategori")) o.optInt("kategori") else null, o.optString("dil").ifBlank { null })
+
+    /** Bilgisayardan gelen abonelikler ve kaldığın yerler. */
+    suspend fun esitlemeUygula(pods: List<Podcast>, durum: Map<String, Pair<Long, Boolean>>) {
+        val gelen = pods.map { it.feed }.toSet()
+        _podcastlar.value.filter { it.feed !in gelen }.forEach { aboneliktenCik(it.id) }
+        synchronized(lock) {
+            _bolumler.value = _bolumler.value.map { b ->
+                durum[b.id]?.let { (k, d) -> if (b.konumMs != k || b.dinlendi != d) b.copy(konumMs = k, dinlendi = d) else b } ?: b
+            }
+            kaydetB()
+        }
+        val var_ = _podcastlar.value.map { it.feed }.toSet()
+        pods.filter { it.feed !in var_ }.forEach { p ->
+            runCatching { aboneOl(p.feed) }
+            synchronized(lock) {
+                _bolumler.value = _bolumler.value.map { b -> durum[b.id]?.let { (k, d) -> b.copy(konumMs = k, dinlendi = d, yeni = false) } ?: b }
+                kaydetB()
+            }
+        }
+    }
+
+    fun bolumDurumlari(): Map<String, Pair<Long, Boolean>> =
+        _bolumler.value.filter { it.konumMs > 0 || it.dinlendi }.associate { it.id to (it.konumMs to it.dinlendi) }
+
     // ---------------- Yedek ----------------
 
     fun yedekJson(): JSONArray = JSONArray().apply { _podcastlar.value.forEach { put(it.feed) } }

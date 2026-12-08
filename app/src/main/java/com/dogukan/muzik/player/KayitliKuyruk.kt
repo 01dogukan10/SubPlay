@@ -46,6 +46,20 @@ object KayitliKuyruk {
             .apply()
     }
 
+    /** Bilgisayarla eşitlemede kimliği değişen şarkıları kayıtlı listede de güncelle. */
+    fun kimlikDegistir(c: Context, esle: Map<String, String>) {
+        if (esle.isEmpty()) return
+        val raw = liste(c).getString("liste", null) ?: return
+        runCatching {
+            val o = JSONObject(raw)
+            val a = o.getJSONArray("ids")
+            for (i in 0 until a.length()) esle[a.getString(i)]?.let { a.put(i, it) }
+            val j = o.toString()
+            liste(c).edit().putString("liste", j).apply()
+            sonYazilan = j
+        }
+    }
+
     /** Liste tamamen boşaltıldıysa kaydı sil; böylece eski liste geri gelmez. */
     fun sil(c: Context) {
         liste(c).edit().clear().apply(); konum(c).edit().clear().apply()

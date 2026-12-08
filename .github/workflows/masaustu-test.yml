@@ -1,0 +1,72 @@
+name: Masaüstü test
+on:
+  push:
+    branches: [masaustu-test]
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.9" }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xdotool imagemagick mpv x11-utils playerctl dbus-x11 > /dev/null
+      - run: gradle -p desktop createDistributable --no-daemon -q
+      - run: dbus-run-session -- bash .github/masaustu/test.sh
+      - name: Sonuçları dala yükle
+        if: always()
+        run: |
+          cd sonuc
+          git init -q -b masaustu-sonuc
+          git config user.name ci; git config user.email ci@example.com
+          git add -A; git commit -q -m "sonuç $GITHUB_SHA"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" masaustu-sonuc
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.9" }
+      - name: mpv indir
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo shinchiro/mpv-winbuild-cmake --pattern "mpv-x86_64-2*.7z" --dir mpvtmp
+          mkdir -p desktop/paket/windows/mpv
+          7z x mpvtmp/*.7z -odesktop/paket/windows/mpv -y > /dev/null
+      - run: gradle -p desktop createDistributable --no-daemon -q
+      - name: Uygulamayı aç ve ekran görüntüsü al
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force sonuc | Out-Null
+          $env:SUBPLAY_TEST_KOD = "123456"
+          $env:SUBPLAY_MPV_EK = "--ao=null"
+          $p = Start-Process -FilePath "desktop\build\compose\binaries\main\app\SubPlay\SubPlay.exe" -PassThru
+          Start-Sleep -Seconds 45
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("sonuc\win-acilis.png")
+          "calisiyor: $(-not $p.HasExited)" | Out-File sonuc\win.txt
+          try { (Invoke-WebRequest -UseBasicParsing http://127.0.0.1:47390/merhaba).Content | Out-File -Append sonuc\win.txt } catch { "merhaba hata: $_" | Out-File -Append sonuc\win.txt }
+          Get-ChildItem "$env:APPDATA\SubPlay" | Out-File -Append sonuc\win.txt
+          Get-Process | Where-Object { $_.Name -match "mpv|SubPlay|yt-dlp" } | Out-File -Append sonuc\win.txt
+          Get-Content sonuc\win.txt
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+      - name: Sonuçları dala yükle
+        if: always()
+        shell: bash
+        run: |
+          cd sonuc
+          git init -q -b masaustu-sonuc-win
+          git config user.name ci; git config user.email ci@example.com
+          git add -A; git commit -q -m "sonuç $GITHUB_SHA"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" masaustu-sonuc-win

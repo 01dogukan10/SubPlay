@@ -55,6 +55,24 @@ class Istatistik private constructor(ctx: Context) {
 
     private fun kopya(): List<Dinleme> = synchronized(lock) { olaylar.toList() }
 
+    fun hepsi(): List<Dinleme> = kopya()
+
+    /** Bilgisayardan gelen dinlemeleri ekler (aynı şarkı + aynı zaman bir kez). */
+    fun birlestir(gelen: List<Dinleme>, kimlikEsle: Map<String, String>) {
+        synchronized(lock) {
+            val l = (olaylar + gelen).map { d -> kimlikEsle[d.trackId]?.let { d.copy(trackId = it) } ?: d }
+                .distinctBy { it.trackId + "|" + it.zaman }.sortedBy { it.zaman }
+            if (l.size == olaylar.size && kimlikEsle.isEmpty()) return
+            olaylar.clear(); olaylar.addAll(l)
+            runCatching {
+                val tmp = File(file.parentFile, file.name + ".tmp")
+                tmp.writeText(l.joinToString("") { JSONObject().put("id", it.trackId).put("t", it.zaman).put("ms", it.ms).toString() + "\n" })
+                if (!tmp.renameTo(file)) { file.delete(); tmp.renameTo(file) }
+            }
+        }
+        _surum.value++
+    }
+
     fun dinlemeSayilari(): Map<String, Int> = kopya().groupingBy { it.trackId }.eachCount()
     /** En son dinlenen farklı şarkıların kimlikleri (yeniden eskiye). */
     fun sonCalinanlar(limit: Int = 20): List<String> =

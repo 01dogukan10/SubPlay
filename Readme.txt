@@ -113,6 +113,32 @@ Ayarlar sekmesinden:
 - Ayarlar → Yedekle: şarkıları, kapakları ve listeleri seçtiğin klasöre kopyalar.
 - Ayarlar → Yedekten geri yükle: "SubPlay yedek" klasörünü seçersin, her şey geri gelir.
 
+BİLGİSAYAR SÜRÜMÜ (WINDOWS / LINUX)
+----------------------------------
+
+Telefondakinin neredeyse aynısı: arama, YouTube/Spotify linkiyle ekleme, indirme, listeler,
+karışım listeleri, akıllı karıştırma, radyo, zamanlı şarkı sözleri, podcastler, istatistikler,
+ekolayzır, uyku zamanlayıcısı.
+
+* Kurulum
+  - Windows: Releases'tan SubPlay-...-windows.msi dosyasını indirip aç. Yönetici izni istemez.
+  - Linux: SubPlay-...-linux.tar.gz dosyasını bir klasöre aç, SubPlay/bin/SubPlay ile başlat
+    (Debian/Ubuntu/Mint için .deb de var). Ses için mpv kurulu olmalı:
+    Arch/CachyOS: sudo pacman -S mpv    Ubuntu/Mint: sudo apt install mpv
+  - İlk açılışta YouTube aracı kendiliğinden iner. Güncellemeleri uygulama kendisi haber verir.
+
+* Telefonla eşitleme (aynı Wi-Fi)
+  1. Bilgisayarda Ayarlar -> Telefon eşleştir'e bas, 6 haneli kod çıkar.
+  2. Telefonda Ayarlar -> Bilgisayarla eşitle -> Bilgisayar bul, bilgisayarı seç, kodu yaz.
+  3. Bundan sonra aynı Wi-Fi'deyken kütüphane, listeler, beğeniler, podcastler, kaldığın yerler
+     ve istatistikler kendiliğinden eşitlenir. Bir tarafta silinen şarkı diğerinden de silinir.
+  - Telefonda indirilmiş şarkılar bilgisayara da iner (Wi-Fi'den). Telefonda "Bilgisayardaki
+    şarkıları da indir" açılırsa tersi de olur.
+  - Windows güvenlik duvarı sorarsa "Özel ağlar" için izin ver.
+
+* Kısayollar: Boşluk çal/duraklat, Ctrl+Sağ/Sol sonraki/önceki, Ctrl+Yukarı/Aşağı ses,
+  Ctrl+F ara, Ctrl+L sözler, Ctrl+Q sıra. Pencere kapanınca müzik sistem tepsisinde sürer.
+
 SIK SORULAN SORULAR
 -------------------
 

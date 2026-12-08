@@ -339,6 +339,8 @@ fun SettingsScreen(
             )
         }
 
+        Section("Bilgisayarla eşitle") { BilgisayarEsitlemeAyari() }
+
         Section("Yedek / taşıma") {
             val exportPicker = androidx.activity.compose.rememberLauncherForActivityResult(
                 androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()

@@ -118,6 +118,33 @@ Paylaş simgesine basınca iki seçenek çıkar:
 
 ---
 
+## Bilgisayar sürümü (Windows / Linux)
+
+SubPlay'in bir de bilgisayar sürümü var. Telefondakinin neredeyse aynısı: arama, YouTube/Spotify linkiyle
+ekleme, indirme, listeler, karışım listeleri, akıllı karıştırma, radyo, zamanlı şarkı sözleri, podcastler,
+istatistikler, ekolayzır, uyku zamanlayıcısı.
+
+**Kurulum**
+- **Windows:** Releases'tan **SubPlay-…-windows.msi** dosyasını indirip aç. Yönetici izni istemez.
+- **Linux:** **SubPlay-…-linux.tar.gz** dosyasını indirip bir klasöre aç, içindeki `SubPlay/bin/SubPlay` ile başlat
+  (Debian/Ubuntu/Mint için **.deb** de var). Ses için **mpv** kurulu olmalı:
+  Arch/CachyOS `sudo pacman -S mpv`, Ubuntu/Mint `sudo apt install mpv`.
+- İlk açılışta YouTube aracı (yt-dlp) kendiliğinden iner. Güncellemeleri uygulama kendisi haber verir ve kurar.
+
+**Telefonla eşitleme (aynı Wi-Fi)**
+1. Bilgisayarda **Ayarlar → Telefon eşleştir**'e bas, ekranda 6 haneli bir kod çıkar.
+2. Telefonda **Ayarlar → Bilgisayarla eşitle → Bilgisayar bul**'a bas, bilgisayarı seç ve kodu yaz.
+3. Bu kadar. Bundan sonra ikisi aynı Wi-Fi'deyken kütüphane, listeler, beğeniler, podcast abonelikleri,
+   kaldığın yerler ve istatistikler kendiliğinden eşitlenir. Bir tarafta sildiğin şarkı diğerinden de silinir.
+- Telefonda indirilmiş şarkılar bilgisayara da iner (Wi-Fi'den, internet harcamaz). İstersen telefonda
+  **Bilgisayardaki şarkıları da indir**'i açıp tersini de yapabilirsin.
+- Windows güvenlik duvarı ilk seferde sorarsa **Özel ağlar** için izin ver.
+
+**Kısayollar:** Boşluk çal/duraklat · Ctrl+→ / Ctrl+← sonraki/önceki · Ctrl+↑/↓ ses · Ctrl+F ara · Ctrl+L sözler · Ctrl+Q sıra.
+Pencereyi kapatınca müzik sistem tepsisinde çalmaya devam eder (Ayarlar'dan kapatılabilir).
+
+---
+
 ## Sık sorulan sorular
 
 **YouTube'dan şarkı inmiyor, hata veriyor.**
@@ -141,6 +168,7 @@ bu yüzden önce **Yedekle**'yi kullan.
 <summary>Geliştiriciler için</summary>
 
 - Kotlin, Jetpack Compose, Media3 (ExoPlayer), yt-dlp (youtubedl-android).
+- Bilgisayar sürümü `desktop/` klasöründe: Compose Desktop, ses için mpv (JSON IPC), yt-dlp. Aynı iş akışı Windows için `.msi`, Linux için `.tar.gz` ve `.deb` üretir.
 - `main` dalına her push'ta GitHub Actions APK'yı derler, `KEYSTORE_B64` ve `KEYSTORE_PASS` secret'larıyla imzalar ve
   Releases'a "Sürüm 1.X.Y" olarak yükler. Sürüm notu commit mesajından alınır. Commit mesajına `[skip ci]` yazılırsa derleme yapılmaz.
 - Sürüm numarası `surum.txt` dosyasında: `1.ORTA.SON`. Yeni özellik eklenince ORTA bir artar ve SON sıfırlanır; hata düzeltmesi, görünüm ya da küçük değişikliklerde SON bir artar.

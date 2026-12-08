@@ -190,6 +190,23 @@ class PlaybackService : MediaLibraryService() {
         }
     }
     private lateinit var player: ExoPlayer
+
+    /** Bilgisayarla eşitlemede kimliği değişen şarkıları çalma sırasında da yenile (çalan hariç, çalma kesilmesin). */
+    fun kimlikleriDegistir(esle: Map<String, String>) {
+        if (esle.isEmpty()) return
+        main.post {
+            runCatching {
+                val repo = MusicRepository.get(this)
+                val byId = repo.tracks.value.associateBy { it.id }
+                for (i in 0 until player.mediaItemCount) {
+                    if (i == player.currentMediaItemIndex) continue
+                    val m = player.getMediaItemAt(i)
+                    val yeni = esle[m.mediaId]?.let { byId[it] } ?: continue
+                    player.replaceMediaItem(i, MedyaOge.of(repo, yeni, MedyaOge.kuyrukta(m)))
+                }
+            }
+        }
+    }
     private val main = Handler(Looper.getMainLooper())
     private var oncekiUid: String? = null
     private var oncekiKuyrukta = false

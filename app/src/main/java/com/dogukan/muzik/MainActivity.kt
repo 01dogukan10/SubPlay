@@ -26,6 +26,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         handleIntent(intent)
+        com.dogukan.muzik.data.BilgisayarEsitleme.baslat(this)
 
         // Bildirim iznini sadece bir kez sor
         val prefs = getSharedPreferences("ayarlar", MODE_PRIVATE)
@@ -63,6 +64,17 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Bilgisayarla eşitleme: açılınca eşitle, açıkken bilgisayardaki değişiklikleri dinle
+        com.dogukan.muzik.data.BilgisayarEsitleme.dinlemeyiBaslat()
+    }
+
+    override fun onStop() {
+        com.dogukan.muzik.data.BilgisayarEsitleme.dinlemeyiDurdur()
+        super.onStop()
     }
 
     override fun onNewIntent(intent: Intent) {

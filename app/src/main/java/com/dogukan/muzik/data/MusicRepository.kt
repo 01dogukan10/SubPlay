@@ -727,7 +727,9 @@ class MusicRepository private constructor(private val ctx: Context) {
      */
     fun streamUrl(trackId: String): String {
         streamCache[trackId]?.let { if (it.second > System.currentTimeMillis()) return it.first }
-        val t = _tracks.value.find { it.id == trackId } ?: throw IOException("Şarkı kütüphanede yok")
+        val t = _tracks.value.find { it.id == trackId }
+            ?: kimlikTakma[trackId]?.let { y -> _tracks.value.find { it.id == y } }
+            ?: throw IOException("Şarkı kütüphanede yok")
         val src = t.videoId?.let { "https://www.youtube.com/watch?v=$it" } ?: t.sourceUrl
         if (src.isBlank()) throw IOException("Şarkının kaynağı bilinmiyor")
         if (src.startsWith("http") && !isYouTube(src)) return src // doğrudan dosya linki
@@ -1723,6 +1725,56 @@ class MusicRepository private constructor(private val ctx: Context) {
             if (it.id == playlistId) it.copy(trackIds = it.trackIds - trackId) else it
         }
         savePlaylists()
+    }
+
+    // ================= Bilgisayarla eşitleme =================
+
+    /**
+     * Bilgisayardan gelen birleşik durumu uygular. Var olan şarkıların dosya ve kapağı yerinde kalır;
+     * telefonda olmayanlar internetten çalınacak şekilde eklenir; listede olmayanlar silinir.
+     * Yeni eklenen şarkıları döndürür.
+     */
+    /** Eşitlemede kimliği değişen şarkılar (eski -> yeni): çalma sırasında eski kimlikle kalanlar da bulunsun. */
+    private val kimlikTakma = ConcurrentHashMap<String, String>()
+
+    fun esitlemeUygula(gelen: List<Track>, listeler: List<Playlist>, idEsle: Map<String, String>): List<Track> = synchronized(lock) {
+        kimlikTakma.putAll(idEsle)
+        val yerel = _tracks.value.map { t -> idEsle[t.id]?.let { t.copy(id = it) } ?: t }
+            .groupBy { it.id }.mapValues { (_, l) -> l.maxByOrNull { if (it.indirildi) 1 else 0 }!! }
+        val yeni = gelen.map { g ->
+            yerel[g.id]?.let { y -> g.copy(fileName = y.fileName, cover = y.cover, kazancDb = g.kazancDb ?: y.kazancDb) }
+                ?: g.copy(fileName = "", cover = null)
+        }
+        val kalan = yeni.mapTo(HashSet()) { it.id }
+        val silinen = yerel.values.filter { it.id !in kalan }
+        val eskiKapak = _playlists.value.associate { it.id to it.cover }
+        _tracks.value = yeni
+        _playlists.value = listeler.map { l -> l.copy(cover = eskiKapak[l.id]) }
+        saveTracks(); savePlaylists()
+        silinen.forEach { t -> if (t.indirildi) fileOf(t).delete(); t.cover?.let { File(coversDir, it).delete() } }
+        yeni.filter { it.id !in yerel }
+    }
+
+    /** Bilgisayardan gelen kapak resmi. */
+    fun esitlemeKapak(id: String, bayt: ByteArray) {
+        if (bayt.isEmpty()) return
+        val ad = "$id.img"
+        File(coversDir, ad).writeBytes(bayt)
+        updateTrack(id) { it.copy(cover = ad) }
+    }
+
+    /** Bilgisayardan gelen şarkı dosyası. */
+    fun esitlemeDosya(id: String, ad: String, giris: java.io.InputStream): Boolean {
+        val t = _tracks.value.find { it.id == id } ?: return false
+        if (t.indirildi && fileOf(t).exists()) return true
+        val uz = ad.substringAfterLast('.', "m4a").filter { it.isLetterOrDigit() }.take(5).ifBlank { "m4a" }
+        val stem = sanitize(listOf(t.artist, t.title).filter { it.isNotBlank() }.joinToString(" - ").ifBlank { t.id })
+        val hedef = uniqueFile(stem, uz)
+        val tmp = File(musicDir, hedef.name + ".part")
+        tmp.outputStream().use { giris.copyTo(it, 64 * 1024) }
+        if (tmp.length() == 0L || !tmp.renameTo(hedef)) { tmp.delete(); return false }
+        updateTrack(id) { it.copy(fileName = hedef.name) }
+        return true
     }
 
     // ---------------- Kayıt (JSON) ----------------
