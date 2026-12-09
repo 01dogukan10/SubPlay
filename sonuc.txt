@@ -1,0 +1,4 @@
+liste: [{"id": "d97ece7b-9a75-4d23-a19c-c7e96248791c", "name": "Arkadaştan Gelen", "trackIds": ["t1", "t2"], "cover": "", "kaynak": ""}]
+BAGLANTI TAMAM
+HTTPS TAMAM
+METIN TAMAM
