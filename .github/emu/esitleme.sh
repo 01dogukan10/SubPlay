@@ -106,6 +106,7 @@ dok; grep -o 'text="[^"]*Bilgisayar[^"]*"\|text="[^"]*dokun[^"]*"\|text="Bulunam
 bas "Eşleşmek için dokun"; bekle 2
 bas "Kod"; bekle 1; adb shell input text 654321; bekle 1; foto tel_kod
 bas "Eşleş"; bekle 40; sistemPenceresi; foto tel_eslesti
+cp $PCV/esitleme.json $OUT/pc_esitleme.json 2>/dev/null
 python3 - "$PCV" <<'PY' | tee $OUT/pc_sonuc.txt
 import json,sys,os
 v=sys.argv[1]

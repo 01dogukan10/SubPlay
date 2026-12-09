@@ -200,6 +200,8 @@ object BilgisayarEsitleme {
             requestMethod = yontem
             connectTimeout = 4000; readTimeout = okumaSn * 1000
             anahtar?.let { setRequestProperty("X-Anahtar", it) }
+            // Bağlantı yeniden kullanılmasın: kapanmış bağlantıda istek iki kez gidebiliyor
+            setRequestProperty("Connection", "close")
         }
 
     private fun jsonGonder(b: Bilgisayar, yol: String, govde: JSONObject, okumaSn: Int = 120): JSONObject {
