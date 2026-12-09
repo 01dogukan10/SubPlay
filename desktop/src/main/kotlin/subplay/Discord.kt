@@ -21,6 +21,8 @@ import java.util.concurrent.Executors
 object Discord {
     /** Discord Developer Portal'daki "SubPlay" uygulamasının Application ID'si. */
     const val UYGULAMA_ID = ""
+    /** Testlerde ortam değişkeniyle de verilebilir. */
+    val kimlik: String get() = UYGULAMA_ID.ifBlank { System.getenv("SUBPLAY_DISCORD_ID").orEmpty() }
     private const val IKON = "https://raw.githubusercontent.com/01dogukan10/SubPlay/main/desktop/src/main/resources/ikon.png"
 
     private interface Kanal { fun yaz(b: ByteArray); fun oku(n: Int): ByteArray; fun kapat() }
@@ -74,7 +76,7 @@ object Discord {
 
     private fun baglan(): Kanal? {
         kanal?.let { return it }
-        if (UYGULAMA_ID.isBlank()) return null
+        if (kimlik.isBlank()) return null
         val simdi = System.currentTimeMillis()
         if (simdi - sonDeneme < 15_000) return null
         sonDeneme = simdi
@@ -82,7 +84,7 @@ object Discord {
             if (!Sistem.windows && !File(yol).exists()) continue
             val k = runCatching { if (Sistem.windows) BoruKanal(yol) else UnixKanal(yol) }.getOrNull() ?: continue
             val tamam = runCatching {
-                k.yaz(cerceve(0, JSONObject().put("v", 1).put("client_id", UYGULAMA_ID)))
+                k.yaz(cerceve(0, JSONObject().put("v", 1).put("client_id", kimlik)))
                 cevapOku(k).optString("evt") == "READY"
             }.getOrDefault(false)
             if (tamam) { kanal = k; gonderilen = null; return k }
@@ -144,7 +146,7 @@ object Discord {
     }
 
     fun baslat() {
-        if (UYGULAMA_ID.isBlank()) return
+        if (kimlik.isBlank()) return
         // Discord dakikada sınırlı sayıda güncelleme kabul ediyor: değişiklikleri biriktirip 2 sn'de bir gönder
         alan.launch {
             while (true) {

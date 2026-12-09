@@ -72,16 +72,38 @@ calan() { adb shell dumpsys media_session | grep -m1 -o "description=[^,]*" | se
 kayit() { echo "$1 -> $(calan)" | tee -a $OUT/gecisler.txt; }
 
 adb shell am start -n $PKG/$ACT; bekle 8; sistemPenceresi; foto kutuphane
-# "tra" diye ara, Tralala'ya dokun: sonrası sadece arama sonucu (Tram Yolu) değil, tüm kütüphaneden gelmeli
-bas "Karışık kapalı"; bekle 2
-for tur in 1 2 3; do
-  bas "Kütüphanede ara"; bekle 1; adb shell input text "tra"; bekle 2; adb shell input keyevent KEYCODE_BACK; bekle 1
-  [ $tur = 1 ] && foto arama
-  bas "Tralala"; bekle 3; kayit "tur $tur: aramadan Tralala"
-  bas "Sonraki" son; bekle 3; kayit "tur $tur: sonraki"
-  bas "Sonraki" son; bekle 3; kayit "tur $tur: sonraki 2"
-  bas "Temizle"; bekle 1
-done
+# Paylaşılan liste bağlantısı: 2 şarkı kütüphanede var, 1'i YouTube kimliğiyle
+VERI=$(python3 -c "
+import zlib,json,base64
+j=json.dumps({'v':1,'a':'Arkadaştan Gelen','s':[['Taylor Swift','Sarki A'],['Tarkan','Sarki B'],['Rick Astley','Never Gonna Give You Up','dQw4w9WgXcQ']]},ensure_ascii=False).encode()
+c=zlib.compressobj(9,zlib.DEFLATED,-15); d=c.compress(j)+c.flush()
+print(base64.urlsafe_b64encode(d).decode().rstrip('='))")
+echo "$VERI" > $OUT/veri.txt
+# 1) subplay://liste/… bağlantısına dokunulmuş gibi
+adb shell am start -a android.intent.action.VIEW -d "subplay://liste/$VERI"; bekle 5; foto gelen_liste
+bas "Ekle" son; bekle 6; foto eklendi
+adb shell "run-as $PKG cat files/playlists.json" > $OUT/playlists.json
+python3 - $OUT <<'PY' | tee $OUT/sonuc.txt
+import json,sys
+l=json.load(open(sys.argv[1]+"/playlists.json"))
+p=[x for x in l if x.get("name")=="Arkadaştan Gelen"]
+print("liste:", json.dumps(p, ensure_ascii=False))
+ok = p and p[0]["trackIds"][:2]==["t1","t2"]
+print("BAGLANTI", "TAMAM" if ok else "HATA")
+PY
+# 2) Web sayfası bağlantısı (https) uygulamaya doğrudan verilirse
+adb shell am start -a android.intent.action.VIEW -d "'https://01dogukan10.github.io/SubPlay/liste#$VERI'" -p $PKG; bekle 5; foto https_baglanti
+dok; grep -q "Arkadaştan Gelen" $OUT/ui_son.xml && echo "HTTPS TAMAM" | tee -a $OUT/sonuc.txt || echo "HTTPS HATA" | tee -a $OUT/sonuc.txt
+bas "Vazgeç"; bekle 2
+# 3) Metin olarak paylaşıldıysa (WhatsApp'tan "Paylaş → SubPlay")
+adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "'🎵 Liste: https://01dogukan10.github.io/SubPlay/liste#$VERI'" -n $PKG/$ACT; bekle 5; foto metin_paylasim
+dok; grep -q "Arkadaştan Gelen" $OUT/ui_son.xml && echo "METIN TAMAM" | tee -a $OUT/sonuc.txt || echo "METIN HATA" | tee -a $OUT/sonuc.txt
+bas "Vazgeç"; bekle 2
+# 4) Bir listeyi paylaş menüsü: bağlantı seçeneği var mı
+bas "Listeler"; bekle 3; bas "Arkadaştan Gelen"; bekle 3; foto liste_ekrani
+bas "Paylaş"; bekle 2; foto paylas_menu
+bas "Bağlantı olarak paylaş" && { bekle 3; foto paylas_secici; }
+adb shell input keyevent KEYCODE_BACK; bekle 1
 kill $LOGPID 2>/dev/null
-grep -E "AndroidRuntime|FATAL|$PKG|SubPlay|yt-dlp|youtubedl" $OUT/logcat.txt | tail -400 > $OUT/logcat_ozet.txt
+grep -E "AndroidRuntime|FATAL|$PKG|SubPlay" $OUT/logcat.txt | tail -300 > $OUT/logcat_ozet.txt
 exit 0

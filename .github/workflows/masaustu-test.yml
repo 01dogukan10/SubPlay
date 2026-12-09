@@ -13,7 +13,7 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.9" }
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xdotool imagemagick mpv x11-utils playerctl dbus-x11 libglib2.0-bin > /dev/null
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xdotool imagemagick mpv x11-utils playerctl dbus-x11 libglib2.0-bin xdg-utils > /dev/null
       - run: gradle -p desktop createDistributable --no-daemon -q
       - run: dbus-run-session -- bash .github/masaustu/test.sh
       - name: Sonuçları dala yükle

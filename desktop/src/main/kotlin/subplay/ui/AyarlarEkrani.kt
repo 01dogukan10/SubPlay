@@ -157,7 +157,7 @@ fun AyarlarEkrani() {
 
         AyarBolumu("Spotify") { SpotifyAyari() }
 
-        if (Discord.UYGULAMA_ID.isNotBlank() || Lastfm.hazir) AyarBolumu("Discord ve Last.fm") { PaylasimAyari() }
+        if (Discord.kimlik.isNotBlank() || Lastfm.hazir) AyarBolumu("Discord ve Last.fm") { PaylasimAyari() }
 
         AyarBolumu("İndirme") {
             Text("Müzik klasörü", fontWeight = FontWeight.Medium)
@@ -421,7 +421,7 @@ fun PaylasimAyari() {
     val kullanici by Ayarlar.lastfmKullanici.collectAsState()
     val lastfmAcik by Ayarlar.lastfmAcik.collectAsState()
     val durum by Lastfm.girisDurumu.collectAsState()
-    if (Discord.UYGULAMA_ID.isNotBlank())
+    if (Discord.kimlik.isNotBlank())
         AyarSatiri("Discord'da göster", "Discord açıkken arkadaşların ne dinlediğini görür", discord) { Ayarlar.discord.value = it; Ayarlar.kaydet() }
     if (!Lastfm.hazir) return
     Text("Last.fm", fontWeight = FontWeight.Medium, modifier = Modifier.padding(start = 8.dp, top = 10.dp))
