@@ -79,7 +79,7 @@ object Ayarlar {
     val tekrar = i("tekrar", 0) // 0 kapalı, 1 hepsi, 2 tek
     val akilli = b("akilli", false)
     val gizli = b("gizli", false)
-    val indirBicim = s("indir_bicim", "m4a") // m4a | opus | mp3
+    val indirBicim = s("indir_bicim", "m4a") // eski ayar (artık kalite kullanılıyor)
     val indirerekEkle = b("indirerek_ekle", false)
     val eqAcik = b("eq_acik", false)
     val eqBantlar = s("eq_bantlar", "0,0,0,0,0,0,0,0,0,0")
@@ -98,6 +98,17 @@ object Ayarlar {
     val oneriGecmisi = s("oneri_gecmisi", "{}")
     val siralama = i("siralama", 1)
     val panel = s("panel", "soz") // soz | sira | ""
+    val sabitListeler = s("sabit_listeler", "")
+    val sonListeler = s("son_listeler", "")
+    val neon = b("neon", false)
+    val siyah = b("siyah", false)
+    val kalite = s("kalite", "normal") // dusuk | normal | yuksek
+    val gecisSn = i("gecis_sn", 0)
+    val dengeleme = b("dengeleme", false)
+    val spotifyClientId = s("spotify_client_id", "")
+    val spotifyErisim = s("spotify_erisim", "")
+    val spotifyYenileme = s("spotify_yenileme", "")
+    val spotifyBitis = ayar("spotify_bitis", 0L) { o, k -> o.getLong(k) }
 
     fun kaydet() {
         val o = JSONObject()

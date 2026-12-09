@@ -54,11 +54,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.pointer.isCtrlPressed
+import androidx.compose.ui.input.pointer.isMetaPressed
+import androidx.compose.ui.input.pointer.isShiftPressed
+import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -86,6 +91,8 @@ sealed class Sayfa {
     data object Ayarlar : Sayfa()
     data object YeniCikanlar : Sayfa()
     data class Sanatci(val ad: String) : Sayfa()
+    data class Album(val ad: String, val sanatci: String) : Sayfa()
+    data class Arama(val q: String) : Sayfa()
 }
 
 object Gezinti {
@@ -94,6 +101,8 @@ object Gezinti {
     private val gecmis = ArrayList<Sayfa>()
     fun git(s: Sayfa) { if (s != sayfa) { gecmis += sayfa; if (gecmis.size > 30) gecmis.removeAt(0); sayfa = s } }
     fun geri() { gecmis.removeLastOrNull()?.let { sayfa = it } }
+    /** Geçmişe eklemeden sayfayı değiştir (yazarken arama sonuçları). */
+    fun degistir(s: Sayfa) { sayfa = s }
     val geriVar get() = gecmis.isNotEmpty()
 }
 
@@ -253,7 +262,7 @@ fun sarkiMenusu(t: Track, liste: Playlist? = null, sira: List<Track>? = null): L
     })
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun SarkiSatiri(
     t: Track,
@@ -262,9 +271,12 @@ fun SarkiSatiri(
     onCal: () -> Unit,
     modifier: Modifier = Modifier,
     secili: Boolean = false,
-    onSec: (() -> Unit)? = null,
+    /** Tek tık: 0 normal, 1 Ctrl ile, 2 Shift ile (çoklu seçim). Verilmezse tek tık çalar. */
+    onTik: ((Int) -> Unit)? = null,
     sagEk: (@Composable () -> Unit)? = null,
 ) {
+    var tus by remember { mutableStateOf(0) }
+    val odak = androidx.compose.ui.platform.LocalFocusManager.current
     val simdi by Oynatici.simdi.collectAsState()
     val caliyor by Oynatici.caliyor.collectAsState()
     val listeler by Kutuphane.playlists.collectAsState()
@@ -287,7 +299,13 @@ fun SarkiSatiri(
                     }
                 )
                 .hoverable(etkilesim)
-                .combinedClickable(onClick = { if (onSec != null) onSec() else onCal() }, onDoubleClick = onCal)
+                .onPointerEvent(androidx.compose.ui.input.pointer.PointerEventType.Press, androidx.compose.ui.input.pointer.PointerEventPass.Initial) { e ->
+                    val k = e.keyboardModifiers
+                    tus = when { k.isCtrlPressed || k.isMetaPressed -> 1; k.isShiftPressed -> 2; else -> 0 }
+                }
+                // Satır klavye odağı almasın: boşluk tuşu çal/duraklat olarak kalsın
+                .focusProperties { canFocus = false }
+                .combinedClickable(onClick = { odak.clearFocus(); if (onTik != null) onTik(tus) else onCal() }, onDoubleClick = { odak.clearFocus(); onCal() })
                 .padding(horizontal = 10.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

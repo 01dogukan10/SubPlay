@@ -67,7 +67,8 @@ val VURGULAR = listOf(
 )
 
 /** vurgu = -1 -> duvar kağıdı renkleri (Material You, Android 12+). */
-data class TemaAyar(val mod: Mod = Mod.KOYU, val vurgu: Int = 0, val neon: Boolean = false)
+/** siyah = tam siyah (AMOLED): koyu temada arka plan tamamen siyah. */
+data class TemaAyar(val mod: Mod = Mod.KOYU, val vurgu: Int = 0, val neon: Boolean = false, val siyah: Boolean = false)
 
 val duvarKagidiDestekli: Boolean get() = Build.VERSION.SDK_INT >= 31
 
@@ -78,13 +79,14 @@ class TemaDeposu private constructor(ctx: Context) {
             mod = runCatching { Mod.valueOf(prefs.getString("mod", Mod.KOYU.name)!!) }.getOrDefault(Mod.KOYU),
             vurgu = prefs.getInt("vurgu", 0),
             neon = prefs.getBoolean("neon", false),
+            siyah = prefs.getBoolean("siyah", false),
         )
     )
     val ayar = _ayar.asStateFlow()
 
     fun kaydet(a: TemaAyar) {
         _ayar.value = a
-        prefs.edit().putString("mod", a.mod.name).putInt("vurgu", a.vurgu).putBoolean("neon", a.neon).apply()
+        prefs.edit().putString("mod", a.mod.name).putInt("vurgu", a.vurgu).putBoolean("neon", a.neon).putBoolean("siyah", a.siyah).apply()
     }
 
     companion object {
@@ -107,9 +109,15 @@ fun SubPlayTema(ayar: TemaAyar, content: @Composable () -> Unit) {
     val ctx = LocalContext.current
     val scheme = if (ayar.vurgu < 0 && duvarKagidiDestekli) {
         val d = if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
-        if (dark && ayar.neon) d.copy(background = Color(0xFF0A0718), surface = Color(0xFF120D26)) else d
+        when {
+            dark && ayar.siyah -> d.copy(background = Color.Black, surface = Color.Black, surfaceContainerLowest = Color.Black,
+                surfaceContainerLow = Color(0xFF060606), surfaceContainer = Color(0xFF0B0B0B), surfaceContainerHigh = Color(0xFF121212),
+                surfaceContainerHighest = Color(0xFF181818))
+            dark && ayar.neon -> d.copy(background = Color(0xFF0A0718), surface = Color(0xFF120D26))
+            else -> d
+        }
     } else {
-        ozelRenkler(VURGULAR[ayar.vurgu.coerceIn(0, VURGULAR.lastIndex)].renk, dark, ayar.neon)
+        ozelRenkler(VURGULAR[ayar.vurgu.coerceIn(0, VURGULAR.lastIndex)].renk, dark, ayar.neon, ayar.siyah)
     }
     MaterialTheme(colorScheme = scheme) {
         CompositionLocalProvider(LocalNeon provides ayar.neon, content = content)
@@ -126,13 +134,14 @@ private fun esRenk(c: Color): Color {
     return Color(android.graphics.Color.HSVToColor(hsv))
 }
 
-private fun ozelRenkler(accent: Color, dark: Boolean, neon: Boolean): ColorScheme {
+private fun ozelRenkler(accent: Color, dark: Boolean, neon: Boolean, siyah: Boolean = false): ColorScheme {
     val onAccent = if (accent.luminance() > 0.45f) Color.Black else Color.White
     val tert = esRenk(accent)
     return if (dark) {
-        val bg = if (neon) Color(0xFF0A0718) else Color(0xFF0D0D10)
-        val sf = if (neon) Color(0xFF120D26) else Color(0xFF151518)
-        val sv = if (neon) Color(0xFF231B44) else Color(0xFF26262C)
+        // Tam siyah: arka plan saf siyah, kartlar çok koyu (AMOLED ekranda pil dostu)
+        val bg = when { siyah -> Color.Black; neon -> Color(0xFF0A0718); else -> Color(0xFF0D0D10) }
+        val sf = when { siyah && neon -> Color(0xFF07040F); siyah -> Color(0xFF080808); neon -> Color(0xFF120D26); else -> Color(0xFF151518) }
+        val sv = when { siyah && neon -> Color(0xFF17112E); siyah -> Color(0xFF181818); neon -> Color(0xFF231B44); else -> Color(0xFF26262C) }
         darkColorScheme(
             primary = accent, onPrimary = onAccent,
             primaryContainer = accent.copy(alpha = 0.28f).compositeOver(sf), onPrimaryContainer = Color.White,

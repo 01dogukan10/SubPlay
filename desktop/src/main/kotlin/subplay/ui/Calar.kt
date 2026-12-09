@@ -74,6 +74,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -351,6 +352,7 @@ private fun SiraPaneli() {
                 }) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 1.dp).clip(RoundedCornerShape(8.dp))
                         .background(if (aktif) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f) else Color.Transparent)
+                        .focusProperties { canFocus = false }
                         .clickable { Oynatici.atla(i) }.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
                         KapakResmi(kapakKaynagi(o), 38.dp)
                         Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {

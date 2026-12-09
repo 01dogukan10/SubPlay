@@ -99,6 +99,9 @@ object Oynatici {
     @Volatile private var dinlemeBasi = 0L
     @Volatile private var hataSayisi = 0
     private var sonPodcastKayit = 0L
+    /** Şarkı kendiliğinden geçtiyse (yumuşak geçişte ses yavaşça açılsın). */
+    @Volatile private var otomatikGecti = false
+    private var sonSes = -1
     private var sonKuyrukKayit = 0L
 
     private val kuyrukDosya = File(Yollar.veri, "kuyruk.json")
@@ -142,7 +145,8 @@ object Oynatici {
             }
         }
         // Ses düzeyi
-        alan.launch { Ayarlar.ses.collect { v -> mpvde { mpv.ayarla("volume", v) } } }
+        alan.launch { Ayarlar.ses.collect { v -> sonSes = v; mpvde { mpv.ayarla("volume", v) } } }
+        alan.launch { Ayarlar.dengeleme.collect { mpvde { efektleriUygula() } } }
         // Uyku zamanlayıcısı
         alan.launch {
             while (true) {
@@ -187,6 +191,22 @@ object Oynatici {
             _yukleniyor.value = false
             hata("Çalınamadı: ${oge.baslik}")
             return
+        }
+
+        // Yumuşak geçiş: şarkı sonunda ses yavaşça kısılır, sonrakinin başında yavaşça açılır
+        val gecis = Ayarlar.gecisSn.value * 1000L
+        if (basladi && oge?.tur == Tur.BOLUM && sonSes != Ayarlar.ses.value) {
+            // Podcastte yumuşak geçiş yok: ses hep tam
+            sonSes = Ayarlar.ses.value; runCatching { mpv.ayarla("volume", sonSes) }
+        } else if (basladi && oge?.tur != Tur.BOLUM) {
+            val k = _konum.value; val d = _sure.value
+            var f = 1f
+            if (gecis > 0 && d > gecis * 3) {
+                if (k > d - gecis && Ayarlar.tekrar.value != 2) f = ((d - k).toFloat() / gecis).coerceIn(0.05f, 1f)
+                else if (otomatikGecti && k < gecis) f = (k.toFloat() / gecis).coerceIn(0.05f, 1f)
+            }
+            val hedef = (Ayarlar.ses.value * f).toInt()
+            if (hedef != sonSes) { sonSes = hedef; runCatching { mpv.ayarla("volume", hedef) } }
         }
 
         // Podcast kaldığı yer
@@ -236,9 +256,11 @@ object Oynatici {
         dinlenenMs = 0
     }
 
-    private suspend fun yukle(i: Int, oynat: Boolean, baslangicMs: Long? = null) {
+    private suspend fun yukle(i: Int, oynat: Boolean, baslangicMs: Long? = null, otomatik: Boolean = false) {
         val l = _sira.value
         if (i !in l.indices) return
+        otomatikGecti = otomatik && Ayarlar.gecisSn.value > 0 && l[i].tur != Tur.BOLUM
+        if (otomatikGecti) withContext(mpvKanal) { if (mpv.calisiyor) runCatching { mpv.ayarla("volume", (Ayarlar.ses.value * 0.05f).toInt()) } }
         simdikiniBitir()
         val o = l[i]
         val no = ++yuklemeNo
@@ -292,8 +314,8 @@ object Oynatici {
         if (uykuSarkiSonu.value) { uykuSarkiSonu.value = false; simdikiniBitir(); _caliyor.value = false; return }
         when {
             Ayarlar.tekrar.value == 2 -> { simdikiniBitir(); dinlemeBasi = System.currentTimeMillis(); withContext(mpvKanal) { runCatching { mpv.komut("seek", 0, "absolute"); mpv.ayarla("pause", false) } }; basladi = true }
-            i < l.lastIndex -> yukle(i + 1, true)
-            Ayarlar.tekrar.value == 1 && l.isNotEmpty() -> yukle(0, true)
+            i < l.lastIndex -> yukle(i + 1, true, otomatik = true)
+            Ayarlar.tekrar.value == 1 && l.isNotEmpty() -> yukle(0, true, otomatik = true)
             radyo.value || Ayarlar.akilli.value -> {
                 akilliDoldur(true)
                 if (_indeks.value < _sira.value.lastIndex) yukle(_indeks.value + 1, true) else { simdikiniBitir(); _caliyor.value = false }
@@ -401,8 +423,12 @@ object Oynatici {
             if (g != 0) parcalar += "equalizer=f=${EQ_FREKANS[i]}:t=o:w=1:g=$g"
         }
         val o = _simdi.value
-        val kazanc = if (o?.tur == Tur.SARKI) Kutuphane.sarki(o.trackId!!)?.kazancDb else null
-        if (kazanc != null && kazanc != 0f) parcalar += "volume=${"%.1f".format(java.util.Locale.US, kazanc)}dB"
+        // Ses dengeleme: yüksek ve kısık şarkılar aynı seviyede (çalarken ölçülür)
+        if (Ayarlar.dengeleme.value) parcalar += "dynaudnorm=f=300:g=15:p=0.9:m=8"
+        else {
+            val kazanc = if (o?.tur == Tur.SARKI) Kutuphane.sarki(o.trackId!!)?.kazancDb else null
+            if (kazanc != null && kazanc != 0f) parcalar += "volume=${"%.1f".format(java.util.Locale.US, kazanc)}dB"
+        }
         val af = if (parcalar.isEmpty()) "" else "lavfi=[${parcalar.joinToString(",")}]"
         runCatching { mpv.ayarla("af", af) }
     }

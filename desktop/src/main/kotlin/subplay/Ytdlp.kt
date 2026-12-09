@@ -103,7 +103,8 @@ object Ytdlp {
 
     suspend fun akisAdresi(videoId: String): String {
         akisOnbellek[videoId]?.let { if (it.second > System.currentTimeMillis()) return it.first }
-        val u = yazdir("https://www.youtube.com/watch?v=$videoId", "%(url)s", "-f", "bestaudio[ext=m4a]/bestaudio/best")
+        val bicim = if (Ayarlar.kalite.value == "dusuk") "bestaudio[abr<=80]/worstaudio/bestaudio" else "bestaudio[ext=m4a]/bestaudio/best"
+        val u = yazdir("https://www.youtube.com/watch?v=$videoId", "%(url)s", "-f", bicim)
             .lastOrNull { it.startsWith("http") } ?: throw IOException("Akış adresi alınamadı")
         akisOnbellek[videoId] = u to (System.currentTimeMillis() + 4 * 3600_000L)
         return u
@@ -113,8 +114,10 @@ object Ytdlp {
     suspend fun indir(kaynak: String, klasor: File, ad: String, bicim: String, ilerleme: (Float?) -> Unit): File = withContext(Dispatchers.IO) {
         val f = hazirla()
         val sablon = File(klasor, "${dosyaAdi(ad)}.%(ext)s").path
-        val secim = when (bicim) {
-            "opus" -> "bestaudio[ext=webm]/bestaudio"
+        // Kalite: düşük (küçük dosya), normal (M4A ~128k, her yerde çalar), yüksek (Opus ~160k)
+        val secim = when (Ayarlar.kalite.value) {
+            "dusuk" -> "bestaudio[ext=m4a][abr<=80]/worstaudio[ext=m4a]/worstaudio"
+            "yuksek" -> "bestaudio[ext=webm]/bestaudio"
             else -> "bestaudio[ext=m4a]/bestaudio[ext=mp4]/bestaudio"
         }
         var son: String? = null

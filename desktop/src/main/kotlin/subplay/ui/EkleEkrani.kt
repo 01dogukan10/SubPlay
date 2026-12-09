@@ -32,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -68,6 +69,8 @@ object EkleDurumu {
     var araniyor by mutableStateOf(false)
     var hata by mutableStateOf<String?>(null)
     var odak by mutableStateOf(0)
+    /** Başka bir ekrandan "YouTube'da ara" denince artar. */
+    var otomatikAra by mutableStateOf(0)
 }
 
 private fun linkMi(s: String) = s.trim().let { it.startsWith("http") || it.contains("youtu") || it.contains("spotify") }
@@ -101,6 +104,7 @@ fun EkleEkrani() {
         }
     }
 
+    LaunchedEffect(d.otomatikAra) { if (d.otomatikAra > 0 && d.metin.isNotBlank()) git() }
     LazyColumn(Modifier.fillMaxSize()) {
         item {
             BaslikSatiri("Ekle", "YouTube'da ara ya da YouTube / Spotify linki yapıştır (şarkı, albüm, liste)")
@@ -115,8 +119,12 @@ fun EkleEkrani() {
             Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(indir, { Ayarlar.indirerekEkle.value = it })
                 Text("Eklerken bilgisayara da indir", style = MaterialTheme.typography.bodyMedium)
-                Text("  (kapalıysa şarkı kütüphaneye eklenir, çalınca internetten akar)", style = MaterialTheme.typography.bodySmall,
+                Text("  (kapalıysa çalınca internetten gelir)", style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Row(Modifier.padding(horizontal = 16.dp)) {
+                TextButton({ Diyalog.goster { TopluEkleDiyalogu() } }) { Text("Elimde liste var: toplu ekle") }
+                TextButton({ val f = dosyalarSec("Ses dosyası ya da klasör seç"); if (f.isNotEmpty()) Kutuphane.dosyalariEkle(f) }) { Text("Bilgisayardan dosya ekle") }
             }
             if (ytDurum.isNotBlank()) Text(ytDurum, Modifier.padding(horizontal = 24.dp), color = MaterialTheme.colorScheme.primary)
         }
@@ -175,4 +183,46 @@ fun EkleEkrani() {
         }
         item { Spacer(Modifier.height(24.dp)) }
     }
+}
+
+
+/** Toplu ekle: her satırda bir şarkı, ya da CSV / metin dosyası. */
+@Composable
+fun TopluEkleDiyalogu() {
+    var metin by remember { mutableStateOf("") }
+    var listeAdi by remember { mutableStateOf("") }
+    var indir by remember { mutableStateOf(Ayarlar.indirerekEkle.value) }
+    val ogeler = remember(metin) { Kutuphane.topluCoz(metin) }
+    val linkler = remember(metin) { metin.lines().map { it.trim() }.filter { it.startsWith("http") } }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = Diyalog::kapat,
+        title = { Text("Toplu ekle") },
+        text = {
+            Column(Modifier.width(560.dp)) {
+                Text("Her satıra bir şarkı yaz (\"Sanatçı - Şarkı\" en iyisi). Satır başındaki 1., - gibi işaretler sorun değil. Link de yapıştırabilirsin. Exportify'dan indirdiğin CSV dosyası da olur.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedTextField(metin, { metin = it }, Modifier.fillMaxWidth().height(220.dp).padding(top = 8.dp),
+                    placeholder = { Text("Tarkan - Kuzu Kuzu\nSezen Aksu - Gülümse\n…") })
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton({
+                        dosyaSec("Metin ya da CSV dosyası", listOf("txt", "csv"))?.let { f -> metin = runCatching { f.readText() }.getOrDefault("") }
+                    }) { Text("Dosyadan aç…") }
+                    Spacer(Modifier.weight(1f))
+                    Text("${ogeler.size + linkler.size} öğe", style = MaterialTheme.typography.labelMedium)
+                }
+                OutlinedTextField(listeAdi, { listeAdi = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Yeni liste adı (isteğe bağlı)") })
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(indir, { indir = it }); Text("Bilgisayara da indir")
+                }
+            }
+        },
+        confirmButton = {
+            TextButton({
+                Diyalog.kapat()
+                val n = Kutuphane.topluEkle(ogeler, listeAdi, indir, linkler)
+                Mesajlar.goster("$n şarkı eklendi" + if (linkler.isNotEmpty()) ", ${linkler.size} link işleniyor" else "")
+            }, enabled = ogeler.isNotEmpty() || linkler.isNotEmpty()) { Text("Ekle") }
+        },
+        dismissButton = { TextButton(Diyalog::kapat) { Text("Vazgeç") } },
+    )
 }

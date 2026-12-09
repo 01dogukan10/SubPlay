@@ -142,6 +142,13 @@ fun SettingsScreen(
                 supportingContent = { Text("Renkli geçişler, parlayan kenarlar ve kapak ışıması") },
                 trailingContent = { Switch(checked = tema.neon, onCheckedChange = { onTema(tema.copy(neon = it)) }) },
             )
+            ListItem(
+                colors = transparentRow(),
+                modifier = Modifier.clickable { onTema(tema.copy(siyah = !tema.siyah)) },
+                headlineContent = { Text("Tam siyah") },
+                supportingContent = { Text("Koyu temada arka plan tamamen siyah (AMOLED ekranlarda pil tasarrufu). Neon ile birlikte de olur.") },
+                trailingContent = { Switch(checked = tema.siyah, onCheckedChange = { onTema(tema.copy(siyah = it)) }) },
+            )
         }
 
         Section("Spotify") {

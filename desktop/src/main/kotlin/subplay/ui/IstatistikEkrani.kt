@@ -52,7 +52,9 @@ fun IstatistikEkrani() {
     var gun by remember { mutableStateOf(30) }
     val oz = remember(sarkilar, surum, gun) { Istatistik.ozet(sarkilar, gun) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        BaslikSatiri("İstatistikler", "Bu bilgisayarda ve eşitlenen telefonda dinlediklerin")
+        BaslikSatiri("İstatistikler", "Bu bilgisayarda ve eşitlenen telefonda dinlediklerin") {
+            androidx.compose.material3.FilledTonalButton({ Diyalog.goster { YillikOzetDiyalogu() } }) { Text("Yıllık özet") }
+        }
         Row(Modifier.padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(7 to "7 gün", 30 to "30 gün", 365 to "1 yıl", 0 to "Tüm zamanlar").forEach { (g, ad) -> FilterChip(gun == g, { gun = g }, label = { Text(ad) }) }
         }
@@ -121,4 +123,66 @@ private fun Kutucuk(baslik: String, deger: String, modifier: Modifier) {
             Text(deger, fontSize = 26.sp, fontWeight = FontWeight.Bold)
         }
     }
+}
+
+@Composable
+fun YillikOzetDiyalogu() {
+    val sarkilar by Kutuphane.tracks.collectAsState()
+    val o = remember(sarkilar) { Istatistik.yillikOzet(sarkilar) }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = Diyalog::kapat,
+        title = { Text("${o.yil} özetin") },
+        text = {
+            Column(Modifier.width(460.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (o.dinleme == 0) { Text("Bu yıl henüz dinleme kaydı yok."); return@Column }
+                Text("${o.dakika} dakika müzik dinledin · ${o.dinleme} dinleme", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                o.enAy?.let { Text("En çok dinlediğin ay: $it") }
+                Text("En çok dinlediğin şarkılar", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
+                o.sarkilar.forEachIndexed { i, s -> Text("${i + 1}. ${s.track.artist} - ${s.track.title}  (${s.kez} kez)") }
+                Text("En çok dinlediğin sanatçılar", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp))
+                o.sanatcilar.forEachIndexed { i, s -> Text("${i + 1}. ${s.ad}  (${s.ms / 60_000} dk)") }
+            }
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton({
+                val c = javax.swing.JFileChooser().apply {
+                    dialogTitle = "Özeti resim olarak kaydet"
+                    selectedFile = java.io.File(System.getProperty("user.home"), "SubPlay-${o.yil}-ozet.png")
+                }
+                if (c.showSaveDialog(null) == javax.swing.JFileChooser.APPROVE_OPTION) {
+                    runCatching { ozetResmi(o, c.selectedFile) }.onSuccess { Mesajlar.goster("Kaydedildi: ${c.selectedFile.name}") }
+                        .onFailure { Mesajlar.goster("Kaydedilemedi: ${it.message}") }
+                }
+            }, enabled = o.dinleme > 0) { Text("Resim olarak kaydet") }
+        },
+        dismissButton = { androidx.compose.material3.TextButton(Diyalog::kapat) { Text("Kapat") } },
+    )
+}
+
+/** Paylaşılabilir özet görseli (1080x1350). */
+private fun ozetResmi(o: Istatistik.YillikOzet, f: java.io.File) {
+    val w = 1080; val h = 1350
+    val img = java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_RGB)
+    val g = img.createGraphics()
+    g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON)
+    g.setRenderingHint(java.awt.RenderingHints.KEY_TEXT_ANTIALIASING, java.awt.RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
+    val vurgu = VURGULAR.getOrElse(subplay.Ayarlar.vurgu.value) { VURGULAR[0] }.renk
+    val v = java.awt.Color((vurgu.red * 255).toInt(), (vurgu.green * 255).toInt(), (vurgu.blue * 255).toInt())
+    g.paint = java.awt.GradientPaint(0f, 0f, v.darker(), w.toFloat(), h.toFloat(), java.awt.Color(10, 8, 20))
+    g.fillRect(0, 0, w, h)
+    g.color = java.awt.Color.WHITE
+    fun yaz(s: String, x: Int, y: Int, boy: Int, kalin: Boolean = false) {
+        g.font = java.awt.Font("SansSerif", if (kalin) java.awt.Font.BOLD else java.awt.Font.PLAIN, boy)
+        g.drawString(s.take(42), x, y)
+    }
+    yaz("SubPlay", 80, 130, 46, true)
+    yaz("${o.yil} özetim", 80, 230, 84, true)
+    yaz("${o.dakika} dakika müzik", 80, 340, 52)
+    o.enAy?.let { yaz("En çok $it ayında dinledim", 80, 410, 36) }
+    yaz("En çok dinlediklerim", 80, 520, 44, true)
+    o.sarkilar.forEachIndexed { i, s -> yaz("${i + 1}. ${s.track.title}", 80, 590 + i * 92, 38); yaz("   ${s.track.artist}", 80, 630 + i * 92, 28) }
+    yaz("Sanatçılarım", 80, 1100, 44, true)
+    o.sanatcilar.take(3).forEachIndexed { i, s -> yaz("${i + 1}. ${s.ad}", 80, 1165 + i * 52, 36) }
+    g.dispose()
+    javax.imageio.ImageIO.write(img, "png", f)
 }

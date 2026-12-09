@@ -440,6 +440,13 @@ object Kutuphane {
         }
         m ?: throw IOException("Spotify linki anlaşılamadı (şarkı, albüm ya da liste linki olmalı)")
         val (tur, sid) = m.destructured
+        // Spotify'a giriş yapıldıysa listenin tamamı resmi API'den (100 şarkı sınırı yok)
+        if (tur == "playlist" && Spotify.bagli.value) {
+            try {
+                val (ad, ogeler) = Spotify.liste(sid)
+                if (ogeler.isNotEmpty()) return Triple(ad.ifBlank { "Spotify listesi" }, ogeler, null)
+            } catch (e: Spotify.Yasak) { throw IOException(e.message) } catch (_: Exception) { }
+        }
         val html = Ag.metin("https://open.spotify.com/embed/$tur/$sid")
         val json = Regex("<script id=\"__NEXT_DATA__\" type=\"application/json\">(.*?)</script>", RegexOption.DOT_MATCHES_ALL)
             .find(html)?.groupValues?.get(1) ?: throw IOException("Spotify bilgisi okunamadı")
@@ -815,6 +822,249 @@ object Kutuphane {
         sarkiGuncelle(t.id) { it.copy(videoId = vid) }
         if (t.cover == null) arkaPlan.launch { kapakKaydet(t.id, ytKapak(vid))?.let { c -> sarkiGuncelle(t.id) { it.copy(cover = c) } } }
         return Ytdlp.akisAdresi(vid)
+    }
+
+    // ================= Toplu ekleme =================
+
+    /** "1. Sanatçı - Şarkı", "- Şarkı", CSV (Exportify) satırlarını (ad, sanatçı) çiftlerine çevirir. */
+    fun topluCoz(metin: String): List<Pair<String, String>> {
+        val satirlar = metin.lines().map { it.trim() }.filter { it.isNotBlank() }
+        if (satirlar.isEmpty()) return emptyList()
+        // CSV: başlıkta "Track Name" / "Artist Name(s)" varsa sütunlardan oku
+        val bas = csvBol(satirlar[0]).map { it.lowercase() }
+        val ad = bas.indexOfFirst { it == "track name" || it == "name" || it == "title" || it == "şarkı" }
+        val sa = bas.indexOfFirst { it.startsWith("artist") || it == "sanatçı" }
+        if (ad >= 0) return satirlar.drop(1).mapNotNull { l ->
+            val c = csvBol(l)
+            val t = c.getOrNull(ad)?.trim().orEmpty()
+            if (t.isBlank()) null else t to c.getOrNull(sa)?.substringBefore(',')?.substringBefore(';')?.trim().orEmpty()
+        }
+        return satirlar.mapNotNull { l0 ->
+            val l = l0.replace(Regex("^\\s*(\\d+[.)]|[-*•–])\\s*"), "").trim()
+            if (l.isBlank() || l.startsWith("http")) return@mapNotNull null
+            val sep = listOf(" - ", " – ", " — ").firstOrNull { l.contains(it) }
+            if (sep != null) l.substringAfter(sep).trim() to l.substringBefore(sep).trim() else l to ""
+        }
+    }
+
+    private fun csvBol(l: String): List<String> {
+        val out = ArrayList<String>(); val b = StringBuilder(); var tirnak = false
+        var i = 0
+        while (i < l.length) {
+            val c = l[i]
+            when {
+                c == '"' && tirnak && i + 1 < l.length && l[i + 1] == '"' -> { b.append('"'); i++ }
+                c == '"' -> tirnak = !tirnak
+                c == ',' && !tirnak -> { out += b.toString(); b.clear() }
+                else -> b.append(c)
+            }
+            i++
+        }
+        out += b.toString()
+        return out
+    }
+
+    /** Toplu ekleme: her satır YouTube'da aranır. listeAdi verilirse o adla liste açılır. Eklenen sayısını döndürür. */
+    fun topluEkle(ogeler: List<Pair<String, String>>, listeAdi: String?, indir: Boolean, linkler: List<String> = emptyList()): Int {
+        val pl = listeAdi?.trim()?.ifBlank { null }?.let { listeAdiyla(it) }
+        var yeni = 0
+        ogeler.forEachIndexed { i, (ad, sanatci) ->
+            val etiket = if (sanatci.isBlank()) ad else "$sanatci - $ad"
+            val once = _tracks.value.size
+            tekEkle("ytsearch1:$etiket audio", ad, sanatci, pl, i, indir, null)
+            if (_tracks.value.size > once) yeni++
+        }
+        linkler.forEach { ekle(it, indir, pl) }
+        return yeni
+    }
+
+    /** Spotify'da beğendiğin şarkıları "Spotify Beğenilenler" listesine aktarır. */
+    fun spotifyBegenilenleriAktar(indir: Boolean) {
+        val gid = gorevAc("Spotify beğenilenler okunuyor…")
+        arkaPlan.launch {
+            try {
+                val l = Spotify.begenilenler()
+                gorevKapat(gid)
+                val n = topluEkle(l, "Spotify Beğenilenler", indir)
+                Bildirim.goster("${l.size} beğenilen şarkı bulundu, $n tanesi eklendi.")
+            } catch (e: Exception) { gorevHata(gid, e) { spotifyBegenilenleriAktar(indir) } }
+        }
+    }
+
+    // ================= Çift şarkılar, ad düzeltme, depolama =================
+
+    /** Aynı şarkının birden çok kaydı (aynı video ya da aynı ad + sanatçı). */
+    fun ciftler(): List<List<Track>> {
+        val gruplar = LinkedHashMap<String, MutableList<Track>>()
+        for (t in _tracks.value) {
+            // Sanatçısı bilinmeyen şarkıları sadece adından "aynı" sayma
+            val k = t.videoId?.let { "v:$it" } ?: if (t.artist.isBlank()) "id:${t.id}" else "a:${norm(t.title)}|${norm(anaSanatci(t.artist))}"
+            gruplar.getOrPut(k) { ArrayList() } += t
+        }
+        return gruplar.values.filter { it.size > 1 }
+    }
+
+    /** Çiftleri birleştirir: indirilmiş olan (yoksa en eski) kalır, listeler ona bağlanır. */
+    fun ciftleriBirlestir(): Int {
+        val gruplar = ciftler()
+        if (gruplar.isEmpty()) return 0
+        val esle = HashMap<String, String>()
+        val sil = ArrayList<Track>()
+        for (g in gruplar) {
+            val tut = g.maxWithOrNull(compareBy<Track> { if (it.indirildi) 1 else 0 }.thenBy { -it.addedAt })!!
+            g.filter { it.id != tut.id }.forEach { esle[it.id] = tut.id; sil += it }
+        }
+        synchronized(kilit) {
+            _tracks.value = _tracks.value.filterNot { it.id in esle }
+            _playlists.value = _playlists.value.map { p -> p.copy(trackIds = p.trackIds.map { esle[it] ?: it }.distinct()) }
+            sarkilariKaydet(); listeleriKaydet()
+        }
+        sil.forEach { t -> dosya(t)?.delete(); t.cover?.let { File(Yollar.kapaklar, it).delete() } }
+        Istatistik.birlestir(emptyList(), esle)
+        Oynatici.kimlikleriDegistir(esle)
+        return sil.size
+    }
+
+    data class AdDuzeltme(val track: Track, val yeniAd: String, val yeniSanatci: String)
+
+    /** Eski şarkılardaki "(Official Video)", "VEVO", "- Topic" gibi ekler. */
+    fun adDuzeltmeleri(): List<AdDuzeltme> = _tracks.value.mapNotNull { t ->
+        var ad = temizBaslik(t.title).ifBlank { t.title }
+        var sa = temizKanal(t.artist).ifBlank { t.artist }
+        // "Sanatçı - Şarkı" adında ve sanatçı kanalsa ayır
+        val sep = listOf(" - ", " – ", " — ").firstOrNull { ad.contains(it) }
+        if (sep != null && (sa.isBlank() || ad.substringBefore(sep).trim().equals(sa, true))) {
+            sa = ad.substringBefore(sep).trim(); ad = ad.substringAfter(sep).trim()
+        }
+        if (ad != t.title || sa != t.artist) AdDuzeltme(t, ad, sa) else null
+    }
+
+    fun adlariDuzelt(l: List<AdDuzeltme>) = synchronized(kilit) {
+        val m = l.associateBy { it.track.id }
+        _tracks.value = _tracks.value.map { t -> m[t.id]?.let { t.copy(title = it.yeniAd, artist = it.yeniSanatci) } ?: t }
+        sarkilariKaydet()
+        l.forEach { Sozler.sil(it.track.id) }
+    }
+
+    data class Depolama(val muzikBayt: Long, val sarkiSayisi: Int, val podcastBayt: Long, val onbellekBayt: Long)
+
+    fun depolama(): Depolama {
+        val indirilen = _tracks.value.mapNotNull { dosya(it) }
+        val onb = listOf(File(Yollar.veri, "resim_onbellek"), Yollar.gecici, Yollar.sozler).sumOf { d -> d.walkTopDown().filter { it.isFile }.sumOf { it.length() } }
+        return Depolama(indirilen.sumOf { it.length() }, indirilen.size, Yollar.podcast.walkTopDown().filter { it.isFile }.sumOf { it.length() }, onb)
+    }
+
+    /** Uzun süredir (gün) dinlenmeyen indirilmiş şarkılar. */
+    fun dinlenmeyenIndirmeler(gun: Int = 90): List<Track> {
+        val son = Istatistik.sonDinleme()
+        val sinir = System.currentTimeMillis() - gun * 86_400_000L
+        return _tracks.value.filter { it.indirildi && it.addedAt < sinir && (son[it.id] ?: 0L) < sinir && dosya(it) != null }
+    }
+
+    fun onbellegiTemizle() {
+        listOf(File(Yollar.veri, "resim_onbellek"), Yollar.gecici).forEach { d -> d.listFiles()?.forEach { it.deleteRecursively() } }
+    }
+
+    // ================= Paylaşma =================
+
+    /** Şarkıları "Sanatçı - Şarkı" satırları olarak (başka SubPlay'de Toplu ekle'ye yapıştırılabilir). */
+    fun metinOlarak(l: List<Track>): String = l.joinToString("\n") { t -> if (t.artist.isBlank()) t.title else "${t.artist} - ${t.title}" }
+
+    /** İndirilmiş dosyaları klasöre kopyalar; kopyalanan sayısı. */
+    fun dosyalariKopyala(l: List<Track>, hedef: File): Int {
+        var n = 0
+        l.forEach { t -> dosya(t)?.let { f -> runCatching { f.copyTo(File(hedef, f.name), overwrite = false) }.onSuccess { n++ } } }
+        return n
+    }
+
+    // ================= Yedek (telefondakiyle aynı biçim: "SubPlay yedek" klasörü) =================
+
+    fun yedekle(kok: File, dosyalarla: Boolean) {
+        val gid = gorevAc("Yedekleniyor…")
+        arkaPlan.launch {
+            try {
+                val dir = File(kok, "SubPlay yedek").apply { mkdirs() }
+                val sarkiDir = File(dir, "sarkilar").apply { mkdirs() }
+                val kapakDir = File(dir, "kapaklar").apply { mkdirs() }
+                val l = _tracks.value
+                l.forEachIndexed { i, t ->
+                    gorevGuncelle(gid) { it.copy(ad = "Yedekleniyor (${i + 1}/${l.size})", ilerleme = (i + 1f) / l.size) }
+                    if (dosyalarla) dosya(t)?.let { f -> File(sarkiDir, f.name).takeIf { !it.exists() || it.length() != f.length() }?.let { f.copyTo(it, true) } }
+                    kapak(t)?.let { f -> File(kapakDir, f.name).takeIf { !it.exists() }?.let { f.copyTo(it) } }
+                }
+                _playlists.value.forEach { p -> listeKapak(p)?.let { f -> File(kapakDir, f.name).takeIf { !it.exists() }?.let { f.copyTo(it) } } }
+                val j = JSONObject().put("surum", 1).put("tarih", System.currentTimeMillis())
+                    .put("kutuphane", JSONArray().apply { l.forEach { put(sarkiJson(it)) } })
+                    .put("listeler", JSONArray().apply { _playlists.value.forEach { put(listeJson(it)) } })
+                    .put("podcastlar", JSONArray().apply { PodcastRepo.podcastlar.value.forEach { put(it.feed) } })
+                    .put("sabit_listeler", JSONArray(sabitler()))
+                File(dir, "yedek.json").writeText(j.toString())
+                gorevKapat(gid)
+                Bildirim.goster("Yedek hazır: ${dir.absolutePath}")
+            } catch (e: Exception) { gorevHata(gid, e) { yedekle(kok, dosyalarla) } }
+        }
+    }
+
+    fun yedektenYukle(secilen: File) {
+        val gid = gorevAc("Yedek okunuyor…")
+        arkaPlan.launch {
+            try {
+                val dir = listOf(secilen, File(secilen, "SubPlay yedek"), File(secilen, "SubMüzik yedek")).firstOrNull { File(it, "yedek.json").exists() }
+                    ?: throw IOException("Seçilen klasörde SubPlay yedeği yok (\"SubPlay yedek\" klasörünü seç)")
+                val j = JSONObject(File(dir, "yedek.json").readText())
+                val sarkiDir = File(dir, "sarkilar"); val kapakDir = File(dir, "kapaklar")
+                val var_ = _tracks.value.map { it.id }.toSet()
+                val a = j.optJSONArray("kutuphane") ?: JSONArray()
+                val eklenen = ArrayList<Track>()
+                for (i in 0 until a.length()) {
+                    gorevGuncelle(gid) { it.copy(ad = "Geri yükleniyor (${i + 1}/${a.length()})", ilerleme = (i + 1f) / a.length()) }
+                    val o = a.optJSONObject(i) ?: continue
+                    val id = o.optString("id"); if (id.isBlank() || id in var_) continue
+                    val fn = o.optString("fileName")
+                    var hedef: File? = null
+                    val kaynak = File(sarkiDir, fn)
+                    if (fn.isNotBlank() && kaynak.exists()) {
+                        hedef = File(Yollar.muzik, fn).let { if (it.exists() && it.length() != kaynak.length()) File(Yollar.muzik, benzersizAd(kaynak.nameWithoutExtension) + "." + kaynak.extension) else it }
+                        if (!hedef.exists()) kaynak.copyTo(hedef)
+                    }
+                    val cn = o.optString("cover").ifBlank { null }
+                    cn?.let { c -> File(kapakDir, c).takeIf { it.exists() }?.let { f -> File(Yollar.kapaklar, c).takeIf { !it.exists() }?.let { f.copyTo(it) } } }
+                    eklenen += Track(id, o.optString("title"), o.optString("artist"), hedef?.name ?: "", o.optString("sourceUrl"), o.optLong("addedAt"),
+                        cn, o.optString("videoId").ifBlank { null }, o.optString("album").ifBlank { null }, if (o.has("kazanc")) o.optDouble("kazanc").toFloat() else null)
+                }
+                val pls = j.optJSONArray("listeler") ?: JSONArray()
+                synchronized(kilit) {
+                    _tracks.value = _tracks.value + eklenen
+                    val cur = _playlists.value.toMutableList()
+                    for (i in 0 until pls.length()) {
+                        val p = runCatching { listeOku(pls.getJSONObject(i)) }.getOrNull() ?: continue
+                        p.cover?.let { c -> File(kapakDir, c).takeIf { it.exists() }?.let { f -> File(Yollar.kapaklar, c).takeIf { !it.exists() }?.let { f.copyTo(it) } } }
+                        val k = cur.indexOfFirst { it.id == p.id }
+                        if (k >= 0) cur[k] = cur[k].let { e -> e.copy(trackIds = e.trackIds + p.trackIds.filterNot { it in e.trackIds }, cover = e.cover ?: p.cover, kaynak = e.kaynak ?: p.kaynak) }
+                        else cur += p
+                    }
+                    _playlists.value = cur
+                    sarkilariKaydet(); listeleriKaydet()
+                }
+                j.optJSONArray("sabit_listeler")?.let { s -> (0 until s.length()).forEach { sabitle(s.getString(it), true) } }
+                j.optJSONArray("podcastlar")?.let { f -> arkaPlan.launch { (0 until f.length()).forEach { runCatching { PodcastRepo.aboneOl(f.getString(it)) } } } }
+                gorevKapat(gid)
+                Bildirim.goster("Geri yükleme tamam: ${eklenen.size} şarkı ve ${pls.length()} liste. Zaten olanlar atlandı.")
+            } catch (e: Exception) { gorevHata(gid, e) { yedektenYukle(secilen) } }
+        }
+    }
+
+    // ================= Sabitlenen ve son açılan listeler =================
+
+    fun sabitler(): List<String> = Ayarlar.sabitListeler.value.split(',').filter { it.isNotBlank() }
+    fun sabitle(id: String, acik: Boolean) {
+        val l = sabitler().let { if (acik) (it - id) + id else it - id }
+        Ayarlar.sabitListeler.value = l.joinToString(",")
+    }
+    fun sonListeler(): List<String> = Ayarlar.sonListeler.value.split(',').filter { it.isNotBlank() }
+    fun listeAcildi(id: String) {
+        val l = (listOf(id) + (sonListeler() - id)).take(8)
+        Ayarlar.sonListeler.value = l.joinToString(",")
     }
 
     // ---------------- Yeni çıkanlar ----------------

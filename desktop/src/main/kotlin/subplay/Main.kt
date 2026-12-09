@@ -56,6 +56,8 @@ import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.border
 import androidx.compose.ui.res.loadImageBitmap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -226,7 +228,7 @@ private fun kisayol(e: KeyEvent): Boolean {
     return when {
         e.isCtrlPressed && e.key == Key.DirectionRight -> { Oynatici.sonraki(); true }
         e.isCtrlPressed && e.key == Key.DirectionLeft -> { Oynatici.onceki(); true }
-        e.isCtrlPressed && e.key == Key.F -> { Gezinti.git(Sayfa.Ekle); EkleDurumu.odak++; true }
+        e.isCtrlPressed && e.key == Key.F -> { genelAramaOdak.value++; true }
         e.isCtrlPressed && e.key == Key.L -> { Ayarlar.panel.value = if (Ayarlar.panel.value == "soz") "" else "soz"; true }
         e.isCtrlPressed && e.key == Key.Q -> { Ayarlar.panel.value = if (Ayarlar.panel.value == "sira") "" else "sira"; true }
         e.isCtrlPressed && e.key == Key.DirectionUp -> { Oynatici.sesAyarla(Ayarlar.ses.value + 5); true }
@@ -238,9 +240,19 @@ private fun kisayol(e: KeyEvent): Boolean {
     }
 }
 
+/** Ctrl+F: kenar çubuğundaki genel aramaya odaklan. */
+val genelAramaOdak = kotlinx.coroutines.flow.MutableStateFlow(0)
+
 /** Boşluk: çal/duraklat. Metin alanı tuşu kullanırsa buraya gelmez. */
-private fun bosluk(e: KeyEvent): Boolean =
-    if (e.type == KeyEventType.KeyDown && e.key == Key.Spacebar) { Oynatici.oynatDuraklat(); true } else false
+private fun bosluk(e: KeyEvent): Boolean {
+    if (e.type != KeyEventType.KeyDown) return false
+    return when {
+        e.key == Key.Spacebar -> { Oynatici.oynatDuraklat(); true }
+        e.isCtrlPressed && e.key == Key.A -> subplay.ui.Secim.tumunuSec?.let { it(); true } ?: false
+        e.key == Key.Escape -> subplay.ui.Secim.birak?.let { it(); true } ?: false
+        else -> false
+    }
+}
 
 @Composable
 private fun AnaEkran() {
@@ -259,7 +271,9 @@ private fun AnaEkran() {
                 Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.errorContainer).padding(10.dp), color = MaterialTheme.colorScheme.onErrorContainer)
             Row(Modifier.weight(1f).onSizeChanged { dar = it.width < 1200 * yogunluk }) {
                 YanMenu(if (dar) 200.dp else 240.dp)
-                Box(Modifier.weight(1f).fillMaxHeight().padding(vertical = 8.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
+                val neon = subplay.ui.LocalNeon.current
+                Box(Modifier.weight(1f).fillMaxHeight().padding(vertical = 8.dp).clip(RoundedCornerShape(12.dp)).background(subplay.ui.sayfaArkaPlani())
+                    .then(if (neon) Modifier.border(1.dp, subplay.ui.neonKenar(), RoundedCornerShape(12.dp)) else Modifier)) {
                     Column {
                         if (Gezinti.geriVar) IconButton(Gezinti::geri, Modifier.padding(start = 8.dp, top = 4.dp).size(36.dp)) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, "Geri")
@@ -277,6 +291,8 @@ private fun AnaEkran() {
                                 Sayfa.Ayarlar -> AyarlarEkrani()
                                 Sayfa.YeniCikanlar -> YeniCikanlarEkrani()
                                 is Sayfa.Sanatci -> SanatciEkrani(s.ad)
+                                is Sayfa.Album -> subplay.ui.AlbumEkrani(s.ad, s.sanatci)
+                                is Sayfa.Arama -> subplay.ui.AramaEkrani(s.q)
                             }
                         }
                     }
@@ -313,8 +329,9 @@ private fun YanMenu(genislik: androidx.compose.ui.unit.Dp) {
         Row(Modifier.padding(start = 12.dp, top = 8.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("SubPlay", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
         }
+        GenelArama()
         MenuOgesi(Icons.Default.LibraryMusic, "Kütüphane", Gezinti.sayfa == Sayfa.Kutuphane) { Gezinti.git(Sayfa.Kutuphane) }
-        MenuOgesi(Icons.Default.Search, "Ara / Ekle", Gezinti.sayfa == Sayfa.Ekle, rozet = gorevler.size.takeIf { it > 0 }?.toString()) { Gezinti.git(Sayfa.Ekle); EkleDurumu.odak++ }
+        MenuOgesi(Icons.Default.Add, "Ekle", Gezinti.sayfa == Sayfa.Ekle, rozet = gorevler.size.takeIf { it > 0 }?.toString()) { Gezinti.git(Sayfa.Ekle); EkleDurumu.odak++ }
         MenuOgesi(Icons.Default.QueueMusic, "Listeler", Gezinti.sayfa == Sayfa.Listeler) { Gezinti.git(Sayfa.Listeler) }
         MenuOgesi(Icons.Default.Mic, "Podcastler", Gezinti.sayfa == Sayfa.Podcastlar || Gezinti.sayfa is Sayfa.PodcastSayfasi,
             rozet = yeniBolum.takeIf { it > 0 }?.toString()) { Gezinti.git(Sayfa.Podcastlar) }
@@ -326,16 +343,45 @@ private fun YanMenu(genislik: androidx.compose.ui.unit.Dp) {
             IconButton({ Diyalog.goster { subplay.ui.MetinDiyalogu("Yeni liste", etiket = "Liste adı", tamam = "Oluştur") { Gezinti.git(Sayfa.Liste(Kutuphane.listeOlustur(it))) } } },
                 Modifier.size(30.dp)) { Icon(Icons.Default.Add, "Yeni liste", Modifier.size(18.dp)) }
         }
+        val sabit by Ayarlar.sabitListeler.collectAsState()
+        val sirali = remember(listeler, sabit) {
+            val sb = sabit.split(',').filter { it.isNotBlank() }
+            sb.mapNotNull { id -> listeler.find { it.id == id } } + listeler.filter { it.id !in sb }
+        }
         LazyColumn(Modifier.weight(1f)) {
-            items(listeler, key = { it.id }) { p ->
+            items(sirali, key = { it.id }) { p ->
                 MenuOgesi(
                     when { p.id == Kutuphane.BEGENI_ID -> Icons.Default.Favorite; p.karisim != null -> Icons.Default.MergeType; else -> Icons.Default.QueueMusic },
-                    p.name, (Gezinti.sayfa as? Sayfa.Liste)?.id == p.id, kucuk = true,
+                    (if (p.id in sabit.split(',')) "📌 " else "") + p.name, (Gezinti.sayfa as? Sayfa.Liste)?.id == p.id, kucuk = true,
                 ) { Gezinti.git(Sayfa.Liste(p.id)) }
             }
         }
         MenuOgesi(Icons.Default.PowerSettingsNew, "SubPlay'den çık", false, kucuk = true) { cikisIstegi.value = true }
     }
+}
+
+/** Kenar çubuğundaki genel arama kutusu (Ctrl+F). */
+@Composable
+private fun GenelArama() {
+    var q by remember { mutableStateOf("") }
+    val fr = remember { androidx.compose.ui.focus.FocusRequester() }
+    val odak by genelAramaOdak.collectAsState()
+    LaunchedEffect(odak) { if (odak > 0) runCatching { fr.requestFocus() } }
+    val s = Gezinti.sayfa
+    LaunchedEffect(s) { if (s !is Sayfa.Arama) q = "" }
+    androidx.compose.material3.TextField(
+        q, { yeni ->
+            q = yeni
+            if (yeni.isNotBlank()) { if (Gezinti.sayfa is Sayfa.Arama) Gezinti.degistir(Sayfa.Arama(yeni)) else Gezinti.git(Sayfa.Arama(yeni)) }
+            else if (Gezinti.sayfa is Sayfa.Arama) Gezinti.geri()
+        },
+        Modifier.fillMaxWidth().padding(bottom = 8.dp).height(54.dp).focusRequester(fr), singleLine = true,
+        placeholder = { Text("Ara  (Ctrl+F)", style = MaterialTheme.typography.bodyMedium) },
+        leadingIcon = { Icon(Icons.Default.Search, null, Modifier.size(18.dp)) },
+        shape = RoundedCornerShape(23.dp), textStyle = MaterialTheme.typography.bodyMedium,
+        colors = androidx.compose.material3.TextFieldDefaults.colors(focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest, unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+    )
 }
 
 @Composable

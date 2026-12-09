@@ -57,6 +57,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -76,6 +77,7 @@ fun ListeKarti(ad: String, alt: String, kapak: Any?, ikon: ImageVector = Icons.D
     ContextMenuArea(items = { menu.map { ContextMenuItem(it.ad, it.eylem) } }) {
         Column(
             Modifier.clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceContainer)
+                .focusProperties { canFocus = false }
                 .combinedClickable(onClick = onAc, onDoubleClick = { onCal?.invoke() ?: onAc() }).padding(12.dp)
         ) {
             Box {
@@ -96,6 +98,9 @@ fun listeMenusu(p: Playlist): List<MenuOge> = buildList {
     add(MenuOge("Çal") { Oynatici.sarkilariCal(sarkilar(), karisik = false) })
     add(MenuOge("Karışık çal") { Oynatici.sarkilariCal(sarkilar(), karisik = true) })
     add(MenuOge("Sıraya ekle") { Oynatici.siraya(sarkilar().map { Oynatici.sarkiOgesi(it) }, false) })
+    val sabit = p.id in Kutuphane.sabitler()
+    add(MenuOge(if (sabit) "Sabitlemeyi kaldır" else "En üste sabitle") { Kutuphane.sabitle(p.id, !sabit) })
+    add(MenuOge("Adlarını kopyala (Toplu ekle için)") { panoya(Kutuphane.metinOlarak(sarkilar())); Mesajlar.goster("Panoya kopyalandı") })
     if (p.id != Kutuphane.BEGENI_ID) {
         add(MenuOge("Adını değiştir") { Diyalog.goster { MetinDiyalogu("Listeyi adlandır", p.name) { Kutuphane.listeAdlandir(p.id, it) } } })
         add(MenuOge("Sil") {
@@ -128,6 +133,13 @@ fun ListelerEkrani() {
                 }
             }
         }
+        val son = Kutuphane.sonListeler().mapNotNull { id -> listeler.find { it.id == id } }.take(6)
+        if (son.isNotEmpty()) {
+            item(span = { GridItemSpan(maxLineSpan) }) { Text("Son açılanlar", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) }
+            items(son, key = { "son" + it.id }) { p ->
+                ListeKarti(p.name, "${p.trackIds.size} şarkı", kapakOf(p), Icons.Default.History, listeMenusu(p), onCal = calOf(p)) { Gezinti.git(Sayfa.Liste(p.id)) }
+            }
+        }
         item(span = { GridItemSpan(maxLineSpan) }) { Text("Akıllı listeler", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) }
         item { ListeKarti("Son eklenenler", "Otomatik", null, Icons.Default.Schedule) { Gezinti.git(Sayfa.Ozel("son")) } }
         item { ListeKarti("En çok dinlenenler", "Otomatik", null, Icons.Default.TrendingUp) { Gezinti.git(Sayfa.Ozel("cok")) } }
@@ -136,8 +148,9 @@ fun ListelerEkrani() {
         item { ListeKarti("Yeni çıkanlar", if (yeniler.isEmpty()) "Sanatçılarından" else "${yeniler.size} yeni şarkı", yeniler.firstOrNull()?.kapak, Icons.Default.NewReleases) { Gezinti.git(Sayfa.YeniCikanlar) } }
         item(span = { GridItemSpan(maxLineSpan) }) { Text("Listelerin", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 8.dp)) }
         if (listeler.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { BosDurum("Henüz liste yok", "Spotify ya da YouTube liste linkini Ekle sayfasına yapıştırabilirsin") }
-        items(listeler, key = { it.id }) { p ->
-            ListeKarti(p.name, "${if (p.karisim != null) "Karışım · " else ""}${p.trackIds.size} şarkı", kapakOf(p),
+        val sabitler = Kutuphane.sabitler()
+        items(sabitler.mapNotNull { id -> listeler.find { it.id == id } } + listeler.filter { it.id !in sabitler }, key = { it.id }) { p ->
+            ListeKarti((if (p.id in sabitler) "📌 " else "") + p.name, "${if (p.karisim != null) "Karışım · " else ""}${p.trackIds.size} şarkı", kapakOf(p),
                 if (p.id == Kutuphane.BEGENI_ID) Icons.Default.Favorite else if (p.karisim != null) Icons.Default.MergeType else Icons.Default.QueueMusic,
                 listeMenusu(p), onCal = calOf(p)) { Gezinti.git(Sayfa.Liste(p.id)) }
         }

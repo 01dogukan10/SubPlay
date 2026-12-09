@@ -22,7 +22,7 @@ for i,(s,a) in enumerate(sarkilar):
 json.dump(lib,open(os.path.join(veri,"library.json"),"w"))
 json.dump([{"id":"begendiklerim","name":"Beğendiklerim","trackIds":["t0","t2"],"cover":"","kaynak":""},
            {"id":"l1","name":"Yolculuk","trackIds":["t1","t3","t4"],"cover":"","kaynak":""}],open(os.path.join(veri,"playlists.json"),"w"))
-json.dump({"muzik_klasoru":muzik,"son_pencere":json.dumps({"w":1280,"h":800,"x":0,"y":0,"buyuk":False}),"panel":"sira"},open(os.path.join(veri,"ayarlar.json"),"w"))
+json.dump({"muzik_klasoru":muzik,"son_pencere":json.dumps({"w":1280,"h":800,"x":0,"y":0,"buyuk":False}),"panel":"sira","neon":True},open(os.path.join(veri,"ayarlar.json"),"w"))
 PY
 
 Xvfb :99 -screen 0 1280x800x24 >/dev/null 2>&1 &
@@ -41,6 +41,13 @@ foto 01-acilis 30
 xwininfo -root -tree | grep -i subplay | head -5 > $OUT/pencereler.txt
 cift 600 300; foto 02-cal 4
 foto 03-caliyor 5
+# Bir şarkıya tek tıklayıp (seç) boşluğa basınca çal/duraklat çalışıyor mu?
+echo "bosluk once: $(playerctl -p subplay status)" > $OUT/bosluk.txt
+xdotool mousemove 600 414 click 1; sleep 1; xdotool key space; sleep 2
+echo "bosluk sonra: $(playerctl -p subplay status)" >> $OUT/bosluk.txt
+xdotool key space; sleep 2; echo "bosluk tekrar: $(playerctl -p subplay status)" >> $OUT/bosluk.txt
+xdotool key ctrl+a; sleep 1; foto 03a-ctrl-a 1; xdotool key Escape; sleep 1
+cat $OUT/bosluk.txt
 # Linux medya denetimi (MPRIS)
 { echo "oynaticilar: $(playerctl -l 2>&1)"; playerctl -p subplay metadata 2>&1; echo "durum: $(playerctl -p subplay status 2>&1)"; } > $OUT/mpris.txt
 playerctl -p subplay next; sleep 3; echo "sonraki sonrası: $(playerctl -p subplay metadata title 2>&1)" >> $OUT/mpris.txt
@@ -63,15 +70,19 @@ sleep 2; echo "sol tık sonrası pencere: $(xdotool search --onlyvisible --name 
 gdbus call --session --dest $SNI --object-path /StatusNotifierItem --method org.kde.StatusNotifierItem.Activate 0 0
 sleep 2; echo "ikinci sol tık sonrası pencere: $(xdotool search --onlyvisible --name SubPlay | wc -l) görünür"
 } 2>&1 | tee $OUT/tepsi.txt
-tik 80 425; foto 03b-liste 3
-tik 130 78; sleep 2; xdotool mousemove 500 300 click 3; foto 03c-sagtik 2; xdotool key Escape
-tik 130 166; foto 04-listeler 3
-tik 130 210; foto 05-podcast 6
-tik 130 254; foto 06-istatistik 3
-tik 130 298; foto 07-ayarlar 3
-tik 130 122; foto 08-ekle 2
+tik 80 479; foto 03b-liste 3
+tik 130 132; sleep 2; xdotool mousemove 500 300 click 3; foto 03c-sagtik 2; xdotool key Escape
+tik 130 220; foto 04-listeler 3
+tik 130 264; foto 05-podcast 6
+tik 130 308; foto 06-istatistik 3
+tik 130 352; foto 07-ayarlar 3
+xdotool mousemove 600 400; for k in 1 2 3 4 5 6 7 8; do xdotool click 5; done; foto 07b-ayarlar-alt 2
+tik 130 132; sleep 2; tik 410 157; foto 07c-sanatcilar 2; tik 307 157; sleep 1
+xdotool mousemove 600 310 click 1; xdotool keydown ctrl; xdotool mousemove 600 362 click 1; xdotool mousemove 600 414 click 1; xdotool keyup ctrl; foto 07d-coklu-secim 2
+tik 130 70; xdotool type --delay 40 "duman"; foto 07e-genel-arama 3
+tik 130 176; foto 08-ekle 2
 xdotool type --delay 40 "tarkan kuzu kuzu"; xdotool key Return; foto 09-arama 25
-tik 728 317; foto 09b-onizleme 25
+tik 728 357; foto 09b-onizleme 25
 tik 1034 753; foto 09c-sozler 10
 tik 1082 753
 
@@ -114,7 +125,7 @@ l=[x["name"] for x in r.get("listeler",[])]
 print("2. esitleme sarkilar:",s,"listeler:",l)
 print("SONUC2", "TAMAM" if "t5" not in s and "Uzun Yol" in l and "Yolculuk" not in l else "HATA")
 PY
-tik 130 78; foto 10-esitleme-sonrasi 4
+tik 130 132; foto 10-esitleme-sonrasi 4
 # İkinci kez açılınca çıkmalı ve açık olanın penceresini öne getirmeli
 xdotool search --name "SubPlay" windowminimize 2>/dev/null; sleep 1
 timeout 25 $APP > $OUT/ikinci.log 2>&1; echo "IKINCI_ACILIS cikis=$?"

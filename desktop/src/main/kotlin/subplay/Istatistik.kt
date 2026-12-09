@@ -102,4 +102,23 @@ object Istatistik {
         } else emptyList()
         return Ozet(l.sumOf { it.ms }, l.size, l.map { it.trackId }.distinct().size, sarkilar.take(10), sanatcilar.take(10), gunluk)
     }
+
+    data class YillikOzet(val yil: Int, val dakika: Long, val dinleme: Int, val sarkilar: List<SarkiSayisi>, val sanatcilar: List<SanatciSayisi>, val enAy: String?)
+
+    fun yillikOzet(lib: List<Track>, yil: Int = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)): YillikOzet {
+        val c = java.util.Calendar.getInstance()
+        c.set(yil, 0, 1, 0, 0, 0); val bas = c.timeInMillis
+        c.set(yil + 1, 0, 1, 0, 0, 0); val son = c.timeInMillis
+        val l = hepsi().filter { it.zaman in bas until son }
+        val byId = lib.associateBy { it.id }
+        val sarkilar = l.groupBy { it.trackId }.mapNotNull { (id, ev) -> byId[id]?.let { SarkiSayisi(it, ev.size, ev.sumOf { e -> e.ms }) } }
+            .sortedWith(compareByDescending<SarkiSayisi> { it.kez }.thenByDescending { it.ms }).take(5)
+        val sanatcilar = l.mapNotNull { e -> byId[e.trackId]?.let { anaSanatci(it.artist).ifBlank { null }?.let { a -> a to e } } }
+            .groupBy({ it.first }, { it.second }).map { (a, ev) -> SanatciSayisi(a, ev.size, ev.sumOf { it.ms }) }
+            .sortedByDescending { it.ms }.take(5)
+        val aylar = listOf("Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık")
+        val enAy = l.groupBy { java.util.Calendar.getInstance().apply { timeInMillis = it.zaman }.get(java.util.Calendar.MONTH) }
+            .maxByOrNull { (_, ev) -> ev.sumOf { it.ms } }?.key?.let { aylar[it] }
+        return YillikOzet(yil, l.sumOf { it.ms } / 60_000, l.size, sarkilar, sanatcilar, enAy)
+    }
 }
