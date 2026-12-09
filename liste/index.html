@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SubPlay listesi</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #0e0e12; color: #ececf1; }
+  main { max-width: 560px; margin: 0 auto; padding: 28px 18px 40px; }
+  .etiket { color: #9b8cff; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+  h1 { font-size: 26px; margin: 6px 0 4px; line-height: 1.2; word-break: break-word; }
+  .alt { color: #a0a0ad; font-size: 14px; margin: 0 0 20px; }
+  .dugmeler { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+  a.dugme, button.dugme { display: block; text-align: center; padding: 14px 16px; border-radius: 12px; font-size: 16px; font-weight: 600;
+    text-decoration: none; border: 0; cursor: pointer; font-family: inherit; }
+  .ana { background: #7c6cff; color: #fff; }
+  .ikinci { background: #22222b; color: #ececf1; }
+  .ipucu { color: #8a8a97; font-size: 13px; line-height: 1.5; margin: -4px 2px 18px; }
+  ol { list-style: none; padding: 0; margin: 0; border-top: 1px solid #23232c; }
+  li { display: flex; gap: 12px; padding: 10px 2px; border-bottom: 1px solid #23232c; font-size: 14px; }
+  li .no { color: #6f6f7c; min-width: 26px; text-align: right; }
+  li .ad { font-weight: 500; }
+  li .sa { color: #a0a0ad; }
+  .hata { background: #2a1717; color: #ffb4b4; padding: 14px; border-radius: 12px; }
+  footer { margin-top: 26px; color: #6f6f7c; font-size: 12px; text-align: center; }
+  footer a { color: #9b8cff; }
+</style>
+</head>
+<body>
+<main id="kok">
+  <div class="etiket">SubPlay listesi</div>
+  <h1 id="ad">Yükleniyor…</h1>
+  <p class="alt" id="sayi"></p>
+  <div class="dugmeler" id="dugmeler"></div>
+  <p class="ipucu" id="ipucu"></p>
+  <ol id="liste"></ol>
+  <footer>SubPlay · <a href="https://github.com/01dogukan10/SubPlay/releases/latest">İndir</a></footer>
+</main>
+<script>
+(async () => {
+  const $ = (id) => document.getElementById(id);
+  const INDIR = "https://github.com/01dogukan10/SubPlay/releases/latest";
+  const veri = location.hash.slice(1);
+  try {
+    if (!/^[A-Za-z0-9_-]{8,}$/.test(veri)) throw new Error("bos");
+    const b64 = veri.replace(/-/g, "+").replace(/_/g, "/");
+    const ham = Uint8Array.from(atob(b64 + "===".slice((b64.length + 3) % 4)), (c) => c.charCodeAt(0));
+    const akis = new Blob([ham]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    const j = JSON.parse(await new Response(akis).text());
+    const sarkilar = (j.s || []).filter((s) => Array.isArray(s) && s[1]);
+    document.title = (j.a || "Liste") + " · SubPlay";
+    $("ad").textContent = j.a || "Paylaşılan liste";
+    $("sayi").textContent = sarkilar.length + " şarkı";
+
+    const android = /Android/i.test(navigator.userAgent);
+    const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const d = $("dugmeler");
+    const ekle = (yazi, sinif, href, tik) => {
+      const a = document.createElement(href ? "a" : "button");
+      a.className = "dugme " + sinif; a.textContent = yazi;
+      if (href) a.href = href; if (tik) a.onclick = tik;
+      d.appendChild(a); return a;
+    };
+    if (android) {
+      ekle("SubPlay'de aç", "ana", "intent://liste/" + veri + "#Intent;scheme=subplay;package=com.subplay.muzik;S.browser_fallback_url=" + encodeURIComponent(INDIR) + ";end");
+    } else if (!ios) {
+      ekle("Bilgisayardaki SubPlay'de aç", "ana", "subplay://liste/" + veri);
+    }
+    const kopya = ekle("Bağlantıyı kopyala", "ikinci", null, async () => {
+      try { await navigator.clipboard.writeText(location.href); kopya.textContent = "Kopyalandı ✓"; }
+      catch { prompt("Bağlantı:", location.href); }
+    });
+    ekle("SubPlay'i indir", "ikinci", INDIR);
+    $("ipucu").textContent = ios
+      ? "SubPlay iPhone'da yok. Bağlantıyı kopyalayıp bilgisayardaki SubPlay'de Ekle kutusuna yapıştırabilirsin."
+      : "Açılmazsa bağlantıyı kopyala, SubPlay'de Ekle kutusuna yapıştır.";
+
+    const ol = $("liste");
+    sarkilar.forEach((s, i) => {
+      const li = document.createElement("li");
+      const no = document.createElement("span"); no.className = "no"; no.textContent = i + 1;
+      const m = document.createElement("span");
+      const ad = document.createElement("span"); ad.className = "ad"; ad.textContent = s[1];
+      m.appendChild(ad);
+      if (s[0]) { const sa = document.createElement("span"); sa.className = "sa"; sa.textContent = " · " + s[0]; m.appendChild(sa); }
+      li.append(no, m); ol.appendChild(li);
+    });
+  } catch (e) {
+    $("ad").textContent = "Liste açılamadı";
+    $("sayi").textContent = "";
+    const h = document.createElement("div"); h.className = "hata";
+    h.textContent = "Bağlantı eksik ya da bozuk. Gönderen kişiden bağlantıyı tekrar iste.";
+    $("dugmeler").appendChild(h);
+  }
+})();
+</script>
+</body>
+</html>
