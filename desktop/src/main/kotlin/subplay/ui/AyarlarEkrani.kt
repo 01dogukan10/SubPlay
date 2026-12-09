@@ -244,6 +244,15 @@ fun EslestirmeDiyalogu() {
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (Sistem.windows) Text("Windows güvenlik duvarı sorarsa \"Özel ağlar\" için izin ver.", style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 6.dp))
+                val duvar = remember { linuxGuvenlikDuvari() }
+                if (duvar != null) {
+                    Text("Bu bilgisayarda güvenlik duvarı ($duvar) açık. Telefon bulamazsa terminalde şunu bir kez çalıştır:",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 8.dp))
+                    val komut = if (duvar == "ufw") "sudo ufw allow 47390:47399/tcp && sudo ufw allow 47391/udp"
+                        else "sudo firewall-cmd --permanent --add-port=47390-47399/tcp --add-port=47391/udp && sudo firewall-cmd --reload"
+                    Text(komut, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
+                    TextButton({ panoya(komut); Mesajlar.goster("Komut kopyalandı") }) { Text("Komutu kopyala") }
+                }
             }
         },
         confirmButton = { TextButton({ Esitleme.kodUret() }) { Text("Yeni kod") } },
@@ -487,4 +496,16 @@ private fun AdDuzeltmeDiyalogu() {
         confirmButton = { TextButton({ Diyalog.kapat(); Kutuphane.adlariDuzelt(l); Mesajlar.goster("${l.size} ad düzeltildi") }, enabled = l.isNotEmpty()) { Text("Hepsini düzelt") } },
         dismissButton = { TextButton(Diyalog::kapat) { Text("Vazgeç") } },
     )
+}
+
+
+/** Linux'ta açık güvenlik duvarı (ufw / firewalld), yoksa null. */
+fun linuxGuvenlikDuvari(): String? {
+    if (!Sistem.linux) return null
+    fun acik(ad: String) = runCatching {
+        val p = ProcessBuilder("systemctl", "is-active", ad).redirectErrorStream(true).start()
+        p.waitFor(3, java.util.concurrent.TimeUnit.SECONDS)
+        p.inputStream.bufferedReader().readText().trim() == "active"
+    }.getOrDefault(false)
+    return when { acik("ufw") -> "ufw"; acik("firewalld") -> "firewalld"; else -> null }
 }

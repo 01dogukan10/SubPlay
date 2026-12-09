@@ -98,25 +98,16 @@ JS
 adb push /tmp/ses/library.json /data/local/tmp/library.json >/dev/null
 adb shell "run-as $PKG cp /data/local/tmp/library.json files/library.json" && echo "kütüphane yazıldı"
 
-# Eşleşmeyi önceden yaz (sanal telefondan bilgisayara 10.0.2.2 üzerinden ulaşılır; Wi-Fi yayını NAT'tan geçmez)
-python3 - "$PCID" "$ANAHTAR" <<'PY'
-import sys, json, html
-pc=json.dumps({"id":sys.argv[1],"ad":"Test Bilgisayarı","adres":"10.0.2.2","port":47390})
-x=f"""<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
-<map>
-    <string name="pc">{html.escape(pc)}</string>
-    <string name="anahtar">{sys.argv[2]}</string>
-    <string name="cihaz_id">emu</string>
-    <boolean name="dosyalari_indir" value="true" />
-</map>
-"""
-open("/tmp/ses/esitleme.xml","w").write(x)
-PY
-adb push /tmp/ses/esitleme.xml /data/local/tmp/esitleme.xml >/dev/null
-adb shell "run-as $PKG mkdir -p shared_prefs; run-as $PKG cp /data/local/tmp/esitleme.xml shared_prefs/esitleme.xml" && echo "eşleşme yazıldı"
-
-# Uygulamayı aç: açılınca kendiliğinden eşitlemeli
-adb shell am start -n $PKG/$ACT; bekle 35; sistemPenceresi; foto tel_kutuphane
+# Eşleşmeyi arayüzden yap: Ayarlar → Bilgisayar bul (yayın NAT'tan geçmez, ağ taraması 10.0.2.2'yi bulmalı)
+adb shell am start -n $PKG/$ACT; bekle 10; sistemPenceresi
+bas "Ayarlar"; bekle 2
+for i in $(seq 1 15); do dok; grep -q 'text="Bilgisayar bul"' $OUT/ui_son.xml && break; adb shell input swipe 540 1700 540 900 400; bekle 1; done
+foto tel_esitleme_bolumu
+bas "Bilgisayar bul"; bekle 20; foto tel_bulundu
+dok; grep -o 'text="[^"]*Bilgisayar[^"]*"\|text="[^"]*dokun[^"]*"\|text="Bulunamadı[^"]*"' $OUT/ui_son.xml | head | tee $OUT/bulma.txt
+bas "Eşleşmek için dokun"; bekle 2
+bas "Kod"; bekle 1; adb shell input text 654321; bekle 1; foto tel_kod
+bas "Eşleş"; bekle 40; sistemPenceresi; foto tel_eslesti
 python3 - "$PCV" <<'PY' | tee $OUT/pc_sonuc.txt
 import json,sys,os
 v=sys.argv[1]
