@@ -114,6 +114,34 @@ print(base64.urlsafe_b64encode(d).decode().rstrip('='))")
 echo "subplay://liste/$VERIB" > $OUT/baglanti.txt
 timeout 25 $APP "subplay://liste/$VERIB" > $OUT/ikinci.log 2>&1; echo "ikinci açılış çıkış=$?" | tee -a $OUT/sonuc.txt
 foto 04-gelen-liste 3
+tik 830 508; sleep 15; foto 04b-eklendi 1
+python3 - $VERI <<'PY' | tee -a $OUT/sonuc.txt
+import json,sys
+l=json.load(open(sys.argv[1]+"/playlists.json"))
+p=[x for x in l if x["name"]=="Arkadaştan Gelen"]
+print("gelen liste:", p)
+print("EKLEME", "TAMAM" if p and len(p[0]["trackIds"])>=2 and p[0]["trackIds"][0]=="t0" else "HATA")
+PY
+# Bilgisayarın ürettiği bağlantıyı (uygulamanın kendi koduyla) üret, Python ve web sayfası mantığıyla çöz
+CP=$(find desktop/build/compose/binaries/main/app/SubPlay -name "*.jar" | tr '\n' ':')
+cat > /tmp/kod.jsh <<'J'
+var l = java.util.List.of(new subplay.ListePaylasimi.Sarki("Tarkan", "Şımarık", "dQw4w9WgXcQ"), new subplay.ListePaylasimi.Sarki("Duman", "Bu Akşam", null));
+var b = subplay.ListePaylasimi.INSTANCE.baglanti("Deneme ğüşıöç 🎵", l);
+System.out.println("BAGLANTI " + b);
+System.out.println("GERI " + subplay.ListePaylasimi.INSTANCE.coz("bak: " + b + " güzel"));
+System.out.println("GERI2 " + subplay.ListePaylasimi.INSTANCE.coz(b.replace("https://01dogukan10.github.io/SubPlay/liste#", "subplay://liste/")));
+/exit
+J
+jshell --class-path "$CP" /tmp/kod.jsh 2>&1 | tee $OUT/jshell.txt
+python3 - $OUT <<'PY' | tee -a $OUT/sonuc.txt
+import zlib,base64,json,sys
+t=open(sys.argv[1]+"/jshell.txt").read()
+b=[x for x in t.splitlines() if x.startswith("BAGLANTI ")][0].split("#",1)[1]
+j=json.loads(zlib.decompress(base64.urlsafe_b64decode(b+"="*(-len(b)%4)),-15))
+print("python çözdü:", j)
+ok = j["a"]=="Deneme ğüşıöç 🎵" and j["s"][0]==["Tarkan","Şımarık","dQw4w9WgXcQ"] and j["s"][1]==["Duman","Bu Akşam"] and "GERI Paylasilan(ad=Deneme" in t and "GERI2 Paylasilan(ad=Deneme" in t
+print("KODLAMA", "TAMAM" if ok else "HATA")
+PY
 
 # 4) subplay:// kaydı
 { echo "kayıt dosyası:"; cat $XDG_DATA_HOME/applications/subplay-baglanti.desktop 2>&1; echo "xdg-mime: $(XDG_DATA_HOME=$XDG_DATA_HOME xdg-mime query default x-scheme-handler/subplay 2>&1)"; } | tee -a $OUT/sonuc.txt
