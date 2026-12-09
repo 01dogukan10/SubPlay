@@ -1,0 +1,25 @@
+calisiyor: True
+{"ad":"runnervmadfh8","surum":"1.16.11","id":"16cb20ce-7cc2-4302-9d77-1f7580c301ae"}
+
+    Directory: C:\Users\runneradmin\AppData\Roaming\SubPlay
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d----           12/9/2026 11:10 PM                bin
+d----           12/9/2026 11:10 PM                gecici
+d----           12/9/2026 11:10 PM                kapaklar
+d----           12/9/2026 11:10 PM                resim_onbellek
+d----           12/9/2026 11:10 PM                sozler
+-a---           12/9/2026 11:10 PM              0 .kilit
+-a---           12/9/2026 11:10 PM            980 ayarlar.json
+-a---           12/9/2026 11:10 PM             80 baglanti_kaydi.txt
+-a---           12/9/2026 11:10 PM             13 son_esitleme
+-a---           12/9/2026 11:10 PM              2 yeni_cikanlar.json
+
+
+ NPM(K)    PM(M)      WS(M)     CPU(s)      Id  SI ProcessName
+ ------    -----      -----     ------      --  -- -----------
+     19    20.18      25.46       0.16    3940   2 mpv
+      8     1.36       7.58       0.02    2836   2 SubPlay
+     52   347.88     217.41       5.41    8972   2 SubPlay
+
