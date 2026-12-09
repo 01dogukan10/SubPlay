@@ -152,7 +152,45 @@ object BilgisayarEsitleme {
                 }
             }
         } finally { runCatching { ml?.release() } }
+        // Yayın bazı modemlerde/telefonlarda iletilmiyor: bulunamadıysa ağdaki adresleri tek tek yokla
+        if (bulunan.isEmpty()) agiTara().forEach { bulunan[it.id] = it }
         bulunan.values.toList()
+    }
+
+    /** Bu adreste SubPlay var mı (/merhaba)? */
+    private fun yokla(adres: String, port: Int, zamanAsimi: Int): Bilgisayar? = runCatching {
+        java.net.Socket().use { it.connect(InetSocketAddress(adres, port), zamanAsimi) }
+        val c = (URL("http://$adres:$port/merhaba").openConnection() as HttpURLConnection).apply { connectTimeout = 1500; readTimeout = 2000 }
+        try {
+            if (c.responseCode != 200) return@runCatching null
+            val j = JSONObject(c.inputStream.bufferedReader().readText())
+            Bilgisayar(j.getString("id"), j.optString("ad", "Bilgisayar"), adres, port)
+        } finally { c.disconnect() }
+    }.getOrNull()
+
+    /** Telefonun bulunduğu ağdaki (ör. 192.168.1.1–254) adresleri hızlıca yoklar. */
+    private fun agiTara(): List<Bilgisayar> {
+        val benim = runCatching {
+            NetworkInterface.getNetworkInterfaces().toList().filter { it.isUp && !it.isLoopback && !it.isVirtual }
+                .flatMap { it.interfaceAddresses }.mapNotNull { it.address as? java.net.Inet4Address }
+                .filter { it.isSiteLocalAddress }.map { it.hostAddress!! }
+        }.getOrDefault(emptyList())
+        val hedefler = benim.flatMap { ip -> val k = ip.substringBeforeLast('.'); (1..254).map { "$k.$it" }.filter { it != ip } }.distinct()
+        if (hedefler.isEmpty()) return emptyList()
+        val havuz = java.util.concurrent.Executors.newFixedThreadPool(48)
+        try {
+            val isler = hedefler.map { a -> havuz.submit<Bilgisayar?> { yokla(a, 47390, 350) } }
+            return isler.mapNotNull { runCatching { it.get(6, TimeUnit.SECONDS) }.getOrNull() }.distinctBy { it.id }
+        } finally { havuz.shutdownNow() }
+    }
+
+    /** Elle yazılan adresteki bilgisayar (ör. 192.168.1.35 ya da 192.168.1.35:47390). */
+    suspend fun adrestenBul(girdi: String): Bilgisayar = withContext(Dispatchers.IO) {
+        val g = girdi.trim().removePrefix("http://").substringBefore('/')
+        val adres = g.substringBefore(':')
+        val portlar = g.substringAfter(':', "").toIntOrNull()?.let { listOf(it) } ?: (47390..47395).toList()
+        portlar.firstNotNullOfOrNull { yokla(adres, it, 2500) }
+            ?: throw IOException("$adres adresinde SubPlay bulunamadı. Bilgisayarda SubPlay açık mı, adres doğru mu?")
     }
 
     // ---------------- HTTP ----------------
@@ -162,6 +200,8 @@ object BilgisayarEsitleme {
             requestMethod = yontem
             connectTimeout = 4000; readTimeout = okumaSn * 1000
             anahtar?.let { setRequestProperty("X-Anahtar", it) }
+            // Bağlantı yeniden kullanılmasın: kapanmış bağlantıda istek iki kez gidebiliyor
+            setRequestProperty("Connection", "close")
         }
 
     private fun jsonGonder(b: Bilgisayar, yol: String, govde: JSONObject, okumaSn: Int = 120): JSONObject {

@@ -91,10 +91,7 @@ object Guncelle {
             for (i in 0 until a.length()) {
                 val o = a.getJSONObject(i)
                 if (o.getString("name").endsWith(".apk")) {
-                    // Eski sürümlerdeki imza satırlarını gösterme
-                    val not = j.optString("body", "").lines()
-                        .filterNot { it.startsWith("Co-Authored-By") || it.startsWith("Claude-Session") }
-                        .joinToString("\n").trim()
+                    val not = j.optString("body", "").trim()
                     return Surum(etiket, j.optString("name", "Sürüm $etiket"), o.getString("url"), not)
                 }
             }

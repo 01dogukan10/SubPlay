@@ -37,7 +37,7 @@ object Guncelleme {
                 if (!sessiz) durum.value = "Güncelsin (${Sistem.surum})"
                 return@withContext
             }
-            val not = j.optString("body").lines().filterNot { it.startsWith("Co-Authored-By") || it.startsWith("Claude-Session") }.joinToString("\n").trim()
+            val not = j.optString("body").trim()
             yeni.value = Yeni(etiket, not, varlik.getString("browser_download_url"), varlik.getString("name"))
             durum.value = "Yeni sürüm var: $etiket"
             if (sessiz) Bildirim.goster("SubPlay $etiket çıktı. Ayarlar → Güncelleme'den kurabilirsin.")

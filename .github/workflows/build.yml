@@ -107,7 +107,7 @@ jobs:
         run: |
           {
             echo "metin<<SURUMNOTU_SONU"
-            git log -1 --format=%B | grep -v -E '^(Co-Authored-By|Claude-Session):' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}'
+            git log -1 --format=%B | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}'
             echo "SURUMNOTU_SONU"
           } >> "$GITHUB_OUTPUT"
       - run: ls -la cikti

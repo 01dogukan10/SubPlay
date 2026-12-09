@@ -39,6 +39,8 @@ object Esitleme {
     val eslesmeler = _eslesmeler.asStateFlow()
     val kod = MutableStateFlow<String?>(null)
     private var kodBitis = 0L
+    private data class SonEslesme(val kod: String, val cihazId: String, val cevap: String, val zaman: Long)
+    @Volatile private var sonEslesme: SonEslesme? = null
     val durum = MutableStateFlow("")
     val sonEsitleme = MutableStateFlow(0L)
     private val esitlemeKilidi = Any()
@@ -169,13 +171,19 @@ object Esitleme {
         if (yol == "/eslestir" && ex.requestMethod == "POST") {
             val j = JSONObject(ex.requestBody.readBytes().toString(Charsets.UTF_8))
             val k = kod.value
+            // Aynı istek tekrar gelirse (bağlantı yeniden denendiyse) aynı anahtarı ver
+            sonEslesme?.let { (kd, cid, cevap, zaman) ->
+                if (kd == j.optString("kod") && cid == j.optString("cihazId") && System.currentTimeMillis() - zaman < 120_000) { yanit(ex, 200, JSONObject(cevap)); return }
+            }
             if (k == null || System.currentTimeMillis() > kodBitis || j.optString("kod") != k) { yanit(ex, 403, JSONObject().put("hata", "Kod yanlış ya da süresi doldu")); return }
             val anahtar = ByteArray(24).also(rnd::nextBytes).joinToString("") { "%02x".format(it) }
             val id = j.optString("cihazId").ifBlank { anahtar.take(8) }
             _eslesmeler.value = _eslesmeler.value.filterNot { it.cihazId == id } + Eslesme(id, j.optString("cihaz", "Telefon"), anahtar, 0)
             kaydet(); kod.value = null
             Bildirim.goster("${j.optString("cihaz", "Telefon")} eşleşti")
-            yanit(ex, 200, JSONObject().put("anahtar", anahtar).put("ad", cihazAdi()).put("id", Ayarlar.cihazKimligi.value))
+            val cevap = JSONObject().put("anahtar", anahtar).put("ad", cihazAdi()).put("id", Ayarlar.cihazKimligi.value)
+            sonEslesme = SonEslesme(j.optString("kod"), id, cevap.toString(), System.currentTimeMillis())
+            yanit(ex, 200, cevap)
             return
         }
         val es = kimlik(ex) ?: run { yanit(ex, 401, JSONObject().put("hata", "Eşleşme yok")); return }

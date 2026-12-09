@@ -66,8 +66,20 @@ fun BilgisayarEsitlemeAyari() {
                 if (araniyor) CircularProgressIndicator(Modifier.padding(start = 12.dp).size(22.dp), strokeWidth = 2.dp)
             }
             bulunan?.let { l ->
-                if (l.isEmpty()) Text("Bulunamadı. Bilgisayarda SubPlay açık ve aynı Wi-Fi'de mi? Windows güvenlik duvarı sorduysa izin ver.",
-                    Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                if (l.isEmpty()) {
+                    Text("Bulunamadı. Bilgisayarda SubPlay açık ve aynı Wi-Fi'de mi? Bilgisayardaki Ayarlar → Telefon eşleştir penceresinde yazan adresi aşağıya elle yazabilirsin.",
+                        Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
+                var adres by remember { mutableStateOf("") }
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
+                    OutlinedTextField(adres, { adres = it.trim() }, Modifier.weight(1f), singleLine = true,
+                        label = { Text("Bilgisayarın adresi (elle)") }, placeholder = { Text("192.168.1.35") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri))
+                    TextButton({
+                        hata = null
+                        scope.launch { runCatching { BilgisayarEsitleme.adrestenBul(adres) }.onSuccess { secilen = it }.onFailure { hata = it.message } }
+                    }, enabled = adres.isNotBlank()) { Text("Bağlan") }
+                }
                 l.forEach { pc ->
                     ListItem(
                         colors = transparentRow(),
