@@ -605,7 +605,7 @@ fun App(
             onImport = { text, name ->
                 val r = vm.repo.bulkImport(text, name, indirAyari)
                 showBulk = false
-                toast(
+                if (com.dogukan.muzik.data.ListePaylasimi.gelen.value == null) toast(
                     when {
                         r.found == 0 -> "Listede şarkı bulunamadı"
                         r.added == 0 -> "Yeni şarkı yok: ${r.found} şarkının hepsi zaten kütüphanede ya da iniyor"

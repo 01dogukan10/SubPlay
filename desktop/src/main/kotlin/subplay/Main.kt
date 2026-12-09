@@ -115,10 +115,10 @@ private fun tekOrnek(): Boolean = runCatching {
 }.getOrDefault(true)
 
 /** Zaten açık olana "pencereni göster" der. Ulaşabildiyse true. */
-private fun acikOlanaHaberVer(): Boolean = runCatching {
+private fun acikOlanaHaberVer(mesaj: String = "GOSTER"): Boolean = runCatching {
     java.net.Socket().use { s ->
         s.connect(java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), TEK_PORT), 1500)
-        s.getOutputStream().write("GOSTER\n".toByteArray()); s.getOutputStream().flush()
+        s.getOutputStream().write((mesaj.replace("\n", " ") + "\n").toByteArray()); s.getOutputStream().flush()
     }
     true
 }.getOrDefault(false)
@@ -129,22 +129,33 @@ private fun haberDinle() {
         runCatching {
             val ss = java.net.ServerSocket(TEK_PORT, 10, java.net.InetAddress.getLoopbackAddress())
             while (true) {
-                ss.accept().use { k -> if (k.getInputStream().bufferedReader().readLine()?.startsWith("GOSTER") == true) gosterIstegi.value++ }
+                ss.accept().use { k ->
+                    val satir = k.getInputStream().bufferedReader().readLine().orEmpty()
+                    when {
+                        satir.startsWith("GOSTER") -> gosterIstegi.value++
+                        // Başka açılışta tıklanan liste bağlantısı
+                        satir.startsWith("LISTE ") -> ListePaylasimi.coz(satir.removePrefix("LISTE "))?.let { ListePaylasimi.gelen.value = it; gosterIstegi.value++ }
+                    }
+                }
             }
         }
     }, "tek-ornek").apply { isDaemon = true; start() }
 }
 
-fun main() {
+fun main(args: Array<String>) {
     System.setProperty("skiko.renderApi", System.getProperty("skiko.renderApi") ?: if (Sistem.windows) "DIRECT3D" else "OPENGL")
+    // subplay://liste/… bağlantısıyla açıldıysa
+    val listeArg = args.firstOrNull { ListePaylasimi.coz(it) != null }
     if (!tekOrnek()) {
         // Zaten açık: onun penceresini öne getir (tepsiye gizlenmiş olsa bile)
-        if (!acikOlanaHaberVer())
+        if (!acikOlanaHaberVer(if (listeArg != null) "LISTE $listeArg" else "GOSTER"))
             javax.swing.JOptionPane.showMessageDialog(null, "SubPlay zaten açık.", "SubPlay", javax.swing.JOptionPane.INFORMATION_MESSAGE)
         exitProcess(0)
     }
     haberDinle()
+    listeArg?.let { ListePaylasimi.gelen.value = ListePaylasimi.coz(it) }
     LinuxKisayol.olustur()
+    BaglantiKaydi.kaydet()
     Oynatici.baslat()
     Esitleme.baslat()
     GistEsitleme.baslat()
@@ -269,6 +280,7 @@ private fun AnaEkran() {
     var dar by remember { mutableStateOf(false) }
     val yogunluk = androidx.compose.ui.platform.LocalDensity.current.density
     LaunchedEffect(Unit) { Bildirim.akis.collect { Mesajlar.goster(it) } }
+    subplay.ui.GelenListeDiyalogu()
     Surface(color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize()) {
             if (mpvYok) Text(

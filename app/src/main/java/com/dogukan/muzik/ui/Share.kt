@@ -9,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.AudioFile
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Link
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -25,6 +26,16 @@ import com.dogukan.muzik.data.Track
 import java.io.File
 
 object Paylas {
+
+    /** Tek tıkla eklenen liste bağlantısı (SubPlay'i olan dokununca liste ona eklenir). */
+    fun baglanti(ctx: Context, baslik: String, tracks: List<Track>) {
+        if (tracks.isEmpty()) return
+        val link = com.dogukan.muzik.data.ListePaylasimi.baglanti(baslik,
+            tracks.map { com.dogukan.muzik.data.ListePaylasimi.Sarki(it.artist, it.title, it.videoId) })
+        val text = "🎵 $baslik (${tracks.size} şarkı)\nSubPlay'e eklemek için dokun:\n$link"
+        val i = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, baslik).putExtra(Intent.EXTRA_TEXT, text)
+        ctx.startActivity(Intent.createChooser(i, "Listeyi paylaş").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
 
     /** "Sanatçı - Şarkı" satırları; alan kişi SubPlay'te Toplu ekle'ye yapıştırabilir. */
     fun metin(ctx: Context, baslik: String, tracks: List<Track>) {
@@ -76,7 +87,12 @@ fun ShareMenu(baslik: String, tracks: () -> List<Track>, fileOf: (Track) -> File
         DropdownMenu(open, { open = false }) {
             val list = if (open) tracks() else emptyList()
             DropdownMenuItem(
-                text = { Text("Liste olarak paylaş (${list.size} şarkı)") },
+                text = { Text("Bağlantı olarak paylaş (${list.size} şarkı)") },
+                leadingIcon = { Icon(Icons.Default.Link, null) },
+                onClick = { open = false; Paylas.baglanti(ctx, baslik, list) },
+            )
+            DropdownMenuItem(
+                text = { Text("Şarkı adlarını paylaş") },
                 leadingIcon = { Icon(Icons.AutoMirrored.Filled.Notes, null) },
                 onClick = { open = false; Paylas.metin(ctx, baslik, list) },
             )

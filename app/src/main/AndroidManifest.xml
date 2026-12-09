@@ -79,6 +79,19 @@
                 <category android:name="android.intent.category.APP_MUSIC" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
+            <!-- Paylaşılan liste bağlantısı -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="subplay" android:host="liste" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="01dogukan10.github.io" android:pathPrefix="/SubPlay/liste" />
+            </intent-filter>
             <!-- Spotify girişinden dönüş -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

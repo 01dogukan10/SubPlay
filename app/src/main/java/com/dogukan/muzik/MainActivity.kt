@@ -63,6 +63,7 @@ class MainActivity : ComponentActivity() {
                     tema = tema,
                     onTema = temaDeposu::kaydet,
                 )
+                com.dogukan.muzik.ui.GelenListeDiyalogu()
             }
         }
     }
@@ -93,6 +94,9 @@ class MainActivity : ComponentActivity() {
             i.data?.host?.let { com.dogukan.muzik.MainViewModel.bekleyenKisayol.value = it }
             return
         }
+        // Paylaşılan SubPlay listesi (bağlantıya dokunuldu ya da metin olarak paylaşıldı)
+        val listeMetni = if (i?.action == Intent.ACTION_VIEW) i.dataString else if (i?.action == Intent.ACTION_SEND) i.getStringExtra(Intent.EXTRA_TEXT) else null
+        com.dogukan.muzik.data.ListePaylasimi.coz(listeMetni)?.let { com.dogukan.muzik.data.ListePaylasimi.gelen.value = it; return }
         if (i?.action == Intent.ACTION_VIEW && i.data?.scheme == "submuzik") {
             // "done" ise sadece uygulamaya dönüş; kod geldiyse girişi tamamla
             i.data?.takeIf { it.getQueryParameter("code") != null || it.getQueryParameter("error") != null }

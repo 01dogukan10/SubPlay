@@ -47,6 +47,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -346,6 +347,8 @@ fun SettingsScreen(
             )
         }
 
+        if (com.dogukan.muzik.data.Lastfm.hazir) Section("Last.fm") { LastfmAyari() }
+
         Section("Bilgisayarla eşitle (her yerden)") { GitHubEsitlemeAyari() }
 
         Section("Bilgisayarla eşitle (aynı Wi-Fi)") { BilgisayarEsitlemeAyari() }
@@ -469,3 +472,34 @@ private fun Swatch(
 
 @Composable
 fun transparentRow() = ListItemDefaults.colors(containerColor = Color.Transparent)
+
+
+@Composable
+private fun LastfmAyari() {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(Unit) { com.dogukan.muzik.data.Lastfm.baslat(ctx) }
+    val d by com.dogukan.muzik.data.Lastfm.durum.collectAsState()
+    val bekleme by com.dogukan.muzik.data.Lastfm.girisDurumu.collectAsState()
+    val (kullanici, acik) = d
+    if (kullanici.isNotBlank()) {
+        ListItem(
+            colors = transparentRow(),
+            modifier = Modifier.clickable { com.dogukan.muzik.data.Lastfm.acikAyarla(!acik) },
+            headlineContent = { Text("Dinlediklerimi Last.fm'e kaydet") },
+            supportingContent = { Text("Hesap: $kullanici") },
+            trailingContent = { Switch(checked = acik, onCheckedChange = { com.dogukan.muzik.data.Lastfm.acikAyarla(it) }) },
+        )
+        androidx.compose.foundation.layout.Row(Modifier.padding(horizontal = 8.dp)) {
+            TextButton({
+                ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://www.last.fm/user/$kullanici")))
+            }) { Text("Profilimi aç") }
+            TextButton({ com.dogukan.muzik.data.Lastfm.cikisYap() }) { Text("Çıkış yap") }
+        }
+    } else {
+        Text("Giriş yaparsan dinlediğin şarkılar Last.fm hesabına da kaydedilir. İnternet yokken dinlediklerin sonra gönderilir.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp))
+        Button({ com.dogukan.muzik.data.Lastfm.girisYap(ctx) }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { Text("Last.fm ile giriş yap") }
+        bekleme?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp)) }
+    }
+}

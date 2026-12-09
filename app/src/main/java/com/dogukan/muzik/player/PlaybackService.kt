@@ -220,6 +220,12 @@ class PlaybackService : MediaLibraryService() {
     private var dinlenenId: String? = null
     private var dinlemeBas = 0L
     private var dinlenenMs = 0L
+    // Last.fm için o an çalanın bilgisi
+    private var dinlenenSanatci: String? = null
+    private var dinlenenAd: String? = null
+    private var dinlenenAlbum: String? = null
+    private var dinlenenSure = 0L
+    private var lastfmBildirilen: String? = null
 
     private val TICK = 250L
     private var radyo = false        // şarkıdan radyo: öneriler hiç bitmez
@@ -245,6 +251,7 @@ class PlaybackService : MediaLibraryService() {
     private fun adim() {
         if (player.isPlaying) {
             dinlenenMs += TICK
+            if (player.duration > 0) dinlenenSure = player.duration
             // Çalarken 5 saniyede bir nerede kaldığını kaydet
             if (++kayitSayac % 20 == 0) {
                 KayitliKuyruk.kaydet(this, player)
@@ -277,10 +284,20 @@ class PlaybackService : MediaLibraryService() {
 
     private fun dinlemeyiKaydet() {
         val id = dinlenenId ?: return
+        if (!MedyaOge.podcastMi(id))
+            runCatching { com.dogukan.muzik.data.Lastfm.dinlendi(dinlenenSanatci, dinlenenAd, dinlenenAlbum, dinlemeBas, dinlenenMs, dinlenenSure) }
         // Gizli dinleme: istatistiklere, son çalınanlara ve önerilere girmez
         if (getSharedPreferences("ayarlar", MODE_PRIVATE).getBoolean("gizli", false)) { dinlenenId = null; dinlenenMs = 0; return }
         Istatistik.get(this).kaydet(id, dinlemeBas, dinlenenMs)
         dinlenenId = null; dinlenenMs = 0
+    }
+
+    /** Last.fm profilinde "şu an dinliyor". Her şarkı için bir kez. */
+    private fun lastfmSimdi() {
+        val id = dinlenenId ?: return
+        if (lastfmBildirilen == id || MedyaOge.podcastMi(id)) return
+        lastfmBildirilen = id
+        runCatching { com.dogukan.muzik.data.Lastfm.simdiCaliyor(dinlenenSanatci, dinlenenAd, dinlenenAlbum, player.duration.coerceAtLeast(0)) }
     }
 
     private fun uyku(dk: Int) {
@@ -538,6 +555,7 @@ class PlaybackService : MediaLibraryService() {
     override fun onCreate() {
         super.onCreate()
         ornek = this
+        com.dogukan.muzik.data.Lastfm.baslat(this)
         // İndirilmemiş şarkılar: "subplay://akis/<id>" adresi çalınacağı an gerçek internet adresine çevrilir
         val repo = MusicRepository.get(this)
         repo.oneriOnbellegiTemizle() // önceki oturumdan kalan öneri önbelleği
@@ -602,6 +620,7 @@ class PlaybackService : MediaLibraryService() {
             }
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
+                if (isPlaying) lastfmSimdi()
                 if (isPlaying) artArdaHata = 0 else { KayitliKuyruk.kaydet(this@PlaybackService, player); podcastKonumu(hemen = true) }
                 SubPlayWidget.guncelle(this@PlaybackService, player)
             }
@@ -654,6 +673,11 @@ class PlaybackService : MediaLibraryService() {
                 }
                 dinlenenId = mediaItem?.mediaId
                 dinlemeBas = System.currentTimeMillis()
+                mediaItem?.mediaMetadata.let { m ->
+                    dinlenenSanatci = m?.artist?.toString(); dinlenenAd = m?.title?.toString(); dinlenenAlbum = m?.albumTitle?.toString()
+                }
+                dinlenenSure = 0; lastfmBildirilen = null
+                if (player.playWhenReady) lastfmSimdi()
                 normHesapla(mediaItem)
                 main.post { KayitliKuyruk.kaydet(this@PlaybackService, player) }
                 main.post { akilliDoldur() }

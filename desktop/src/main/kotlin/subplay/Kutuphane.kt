@@ -260,6 +260,8 @@ object Kutuphane {
     fun ekle(girdi: String, indir: Boolean, hedefListe: String? = null) {
         val g = girdi.trim()
         if (g.isBlank()) return
+        // SubPlay liste bağlantısı: önce ne ekleneceğini göster
+        ListePaylasimi.coz(g)?.let { ListePaylasimi.gelen.value = it; return }
         when {
             spotifyMu(g) -> spotifyEkle(g, indir, hedefListe)
             ytListeMi(g) -> ytListeEkle(g, indir, hedefListe)
@@ -877,6 +879,20 @@ object Kutuphane {
         linkler.forEach { ekle(it, indir, pl) }
         return yeni
     }
+
+    /** Bağlantıyla paylaşılan listeyi aynı adla kütüphaneye ekler. Video kimliği varsa tam o şarkı, yoksa aranarak bulunur. */
+    fun paylasilaniEkle(p: ListePaylasimi.Paylasilan, indir: Boolean) {
+        val pl = listeAdiyla(p.ad)
+        p.sarkilar.forEachIndexed { i, s ->
+            val etiket = if (s.sanatci.isBlank()) s.ad else "${s.sanatci} - ${s.ad}"
+            val kaynak = s.videoId?.let { "https://www.youtube.com/watch?v=$it" } ?: "ytsearch1:$etiket audio"
+            tekEkle(kaynak, s.ad, s.sanatci.ifBlank { null }, pl, i, indir, null, etiket)
+        }
+    }
+
+    /** Listenin paylaşım bağlantısı. */
+    fun paylasimBaglantisi(p: Playlist): String = ListePaylasimi.baglanti(p.name,
+        p.trackIds.mapNotNull { sarki(it) }.map { ListePaylasimi.Sarki(it.artist, it.title, it.videoId) })
 
     /** Spotify'da beğendiğin şarkıları "Spotify Beğenilenler" listesine aktarır. */
     fun spotifyBegenilenleriAktar(indir: Boolean) {

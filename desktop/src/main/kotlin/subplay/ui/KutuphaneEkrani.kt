@@ -396,7 +396,10 @@ fun ListeEkrani(id: String) {
                 if (p.cover != null) DropdownMenuItem(text = { Text("Kapağı kaldır") }, onClick = { menu = false; Kutuphane.listeKapagiAyarla(p.id, null) })
                 val sabit = p.id in Kutuphane.sabitler()
                 DropdownMenuItem(text = { Text(if (sabit) "Sabitlemeyi kaldır" else "En üste sabitle") }, onClick = { menu = false; Kutuphane.sabitle(p.id, !sabit) })
-                DropdownMenuItem(text = { Text("Adlarını kopyala (paylaşmak için)") }, onClick = { menu = false; panoya(Kutuphane.metinOlarak(l)); Mesajlar.goster("${l.size} şarkı panoya kopyalandı") })
+                DropdownMenuItem(text = { Text("Paylaşım bağlantısını kopyala") }, onClick = {
+                    menu = false; panoya(Kutuphane.paylasimBaglantisi(p)); Mesajlar.goster("Bağlantı kopyalandı. Alan kişi dokununca liste SubPlay'ine eklenir.")
+                })
+                DropdownMenuItem(text = { Text("Adlarını kopyala") }, onClick = { menu = false; panoya(Kutuphane.metinOlarak(l)); Mesajlar.goster("${l.size} şarkı panoya kopyalandı") })
                 DropdownMenuItem(text = { Text("Dosyaları bir klasöre kopyala…") }, onClick = {
                     menu = false; dosyaSec("Hedef klasör", klasor = true)?.let { Mesajlar.goster("${Kutuphane.dosyalariKopyala(l, it)} dosya kopyalandı") }
                 })

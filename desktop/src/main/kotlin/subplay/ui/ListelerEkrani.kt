@@ -100,6 +100,7 @@ fun listeMenusu(p: Playlist): List<MenuOge> = buildList {
     add(MenuOge("Sıraya ekle") { Oynatici.siraya(sarkilar().map { Oynatici.sarkiOgesi(it) }, false) })
     val sabit = p.id in Kutuphane.sabitler()
     add(MenuOge(if (sabit) "Sabitlemeyi kaldır" else "En üste sabitle") { Kutuphane.sabitle(p.id, !sabit) })
+    add(MenuOge("Paylaşım bağlantısını kopyala") { panoya(Kutuphane.paylasimBaglantisi(p)); Mesajlar.goster("Bağlantı kopyalandı. Alan kişi dokununca liste SubPlay'ine eklenir.") })
     add(MenuOge("Adlarını kopyala (Toplu ekle için)") { panoya(Kutuphane.metinOlarak(sarkilar())); Mesajlar.goster("Panoya kopyalandı") })
     if (p.id != Kutuphane.BEGENI_ID) {
         add(MenuOge("Adını değiştir") { Diyalog.goster { MetinDiyalogu("Listeyi adlandır", p.name) { Kutuphane.listeAdlandir(p.id, it) } } })

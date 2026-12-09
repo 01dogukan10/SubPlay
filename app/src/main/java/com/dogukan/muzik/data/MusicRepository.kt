@@ -269,6 +269,8 @@ class MusicRepository private constructor(private val ctx: Context) {
     /** indir=false -> şarkı sadece kütüphaneye eklenir, çalınca internetten akış olarak gelir. */
     fun startDownload(input: String, customTitle: String?, indir: Boolean = true) {
         val url = input.trim()
+        // SubPlay liste bağlantısı: önce ne ekleneceğini göster
+        ListePaylasimi.coz(url)?.let { ListePaylasimi.gelen.value = it; return }
         when {
             isYouTube(url) && isYtPlaylist(url) -> expandYtPlaylist(url, indir)
             isYouTube(url) -> enqueueYt(url, customTitle, null, null, url, indir = indir)
@@ -302,6 +304,7 @@ class MusicRepository private constructor(private val ctx: Context) {
      * Daha önce aynı aramayla indirilenler atlanır. Eklenen şarkı sayısını döndürür.
      */
     fun bulkImport(text: String, playlistName: String?, indir: Boolean = true): BulkResult {
+        ListePaylasimi.coz(text)?.let { ListePaylasimi.gelen.value = it; return BulkResult(0, 0) }
         val allLines = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
         val linkRe = Regex("https?://\\S+")
         val links = allLines.mapNotNull { l -> linkRe.find(l)?.value?.takeIf { l.startsWith("http") } }
@@ -326,6 +329,25 @@ class MusicRepository private constructor(private val ctx: Context) {
         }
         // Spotify linkleri arka planda tek tek okunur; sayıları sonra ayrıca bildirilir
         return BulkResult(total, count + spotifyLinks.size)
+    }
+
+    /** Bağlantıyla paylaşılan listeyi aynı adla ekler. Video kimliği varsa tam o şarkı, yoksa aranarak bulunur. */
+    fun paylasilaniEkle(p: ListePaylasimi.Paylasilan, indir: Boolean): Int {
+        val plId = _playlists.value.find { it.name.equals(p.ad, ignoreCase = true) }?.id ?: createPlaylist(p.ad)
+        var n = 0
+        p.sarkilar.forEachIndexed { i, s ->
+            val etiket = if (s.sanatci.isBlank()) s.ad else "${s.sanatci} - ${s.ad}"
+            val kaynak = s.videoId?.let { "https://www.youtube.com/watch?v=$it" } ?: "ytsearch1:$etiket audio"
+            if (enqueueYt(kaynak, s.ad.takeIf { s.sanatci.isNotBlank() || s.videoId != null }, s.sanatci.ifBlank { null }, plId, etiket, order = i, indir = indir)) n++
+        }
+        return n
+    }
+
+    /** Listenin paylaşım bağlantısı. */
+    fun paylasimBaglantisi(playlistId: String): String? {
+        val p = _playlists.value.find { it.id == playlistId } ?: return null
+        val byId = _tracks.value.associateBy { it.id }
+        return ListePaylasimi.baglanti(p.name, p.trackIds.mapNotNull { byId[it] }.map { ListePaylasimi.Sarki(it.artist, it.title, it.videoId) })
     }
 
     /** Kopyalanan Spotify şarkı linklerini sırayla okuyup indirme kuyruğuna ekler. */
