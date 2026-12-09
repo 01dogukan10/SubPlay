@@ -55,8 +55,6 @@ pcfoto() { import -window root "$OUT/pc_$1.png"; echo "📸 pc_$1"; }
 sleep 25
 curl -s -m 10 http://127.0.0.1:47390/merhaba | tee $OUT/merhaba.json; echo
 PCID=$(python3 -c "import json;print(json.load(open('$OUT/merhaba.json'))['id'])")
-ANAHTAR=$(curl -s -m 10 -X POST -d '{"kod":"654321","cihazId":"emu","cihaz":"Sanal Telefon"}' http://127.0.0.1:47390/eslestir | python3 -c "import json,sys;print(json.load(sys.stdin)['anahtar'])")
-echo "anahtar: ${ANAHTAR:0:6}…"
 pcfoto once
 
 # ---------- Telefon ----------
