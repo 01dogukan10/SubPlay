@@ -1,0 +1,6 @@
+text="Bilgisayarla eşitle (her yerden)"
+text="Bilgisayarla eşitle (aynı Wi-Fi)"
+text="Bilgisayardaki SubPlay ile aynı Wi-Fi'deyken kütüphane, listeler, beğeniler, podcast'ler ve istatistikler kendiliğinden eşitlenir."
+text="Bilgisayar bul"
+text="Bilgisayarın adresi (elle)"
+text="Eşleşmek için dokun"

@@ -1,0 +1,11 @@
+telefon şarkı sayısı: 10
+ - Bilgisayar Şarkısı 1 | dosya: yok
+ - Bilgisayar Şarkısı 2 | dosya: yok
+ - Sarki A | dosya: A.wav
+ - Sarki B | dosya: B.wav
+ - Sarki C | dosya: C.wav
+ - Sarki D | dosya: D.wav
+ - Tralala | dosya: E.wav
+ - Tram Yolu | dosya: F.wav
+ - Sarki G | dosya: G.wav
+ - Sarki H | dosya: H.wav

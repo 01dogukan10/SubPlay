@@ -1,0 +1,3 @@
+[SKIKO] warn: Fallback to next API
+org.jetbrains.skiko.RenderException: Cannot create Linux GL context
+eşleştirme isteği: /127.0.0.1:38312 kod=654321 beklenen=654321

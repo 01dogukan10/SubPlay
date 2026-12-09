@@ -1,0 +1,260 @@
+12-09 01:27:58.507 D/CarrierSvcBindHelper( 1146): onPackageModified: com.subplay.muzik
+12-09 01:27:58.562 D/ImsResolver( 1146): maybeAddedImsService, packageName: com.subplay.muzik
+12-09 01:27:58.597 I/AppsFilter(  549): interaction: PackageSetting{f13c5d6 com.subplay.muzik/10192} -> PackageSetting{8c8243f com.google.android.settings.intelligence/10118} BLOCKED
+12-09 01:27:58.861 I/AiAiEcho( 1855): AppFetcherImpl onPackageChanged com.subplay.muzik.
+12-09 01:27:58.863 I/AiAiEcho( 1855): AppIndexer Package:[com.subplay.muzik] UserProfile:[0] Enabled:[true].
+12-09 01:27:58.863 I/AiAiEcho( 1855): AppFetcherImplV2 updateApps package:[com.subplay.muzik], userId:[0], reason:[package is updated.].
+12-09 01:27:58.889 D/AppWidgetServiceImpl(  549): Provider info from ComponentInfo{com.subplay.muzik/com.dogukan.muzik.player.SubPlayWidget} won't be persisted.
+12-09 01:27:59.683 D/AppWidgetServiceImpl(  549): Provider info from ComponentInfo{com.subplay.muzik/com.dogukan.muzik.player.SubPlayWidget} won't be persisted.
+12-09 01:28:00.631 D/AppWidgetServiceImpl(  549): Provider info from ComponentInfo{com.subplay.muzik/com.dogukan.muzik.player.SubPlayWidget} won't be persisted.
+12-09 01:28:02.793 I/SafetyLabelChangedBroadcastReceiver(  921): received broadcast packageName: com.subplay.muzik, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-09 01:28:03.813 D/AndroidRuntime(  918): Shutting down VM
+12-09 01:28:03.813 E/AndroidRuntime(  918): FATAL EXCEPTION: main
+12-09 01:28:03.813 E/AndroidRuntime(  918): Process: com.android.systemui, PID: 918
+12-09 01:28:03.813 E/AndroidRuntime(  918): java.lang.RuntimeException: Error receiving broadcast Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x5000010 (has extras) } in com.android.systemui.recents.OverviewProxyService$2@3be5875
+12-09 01:28:03.813 E/AndroidRuntime(  918): 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1810)
+12-09 01:28:03.813 E/AndroidRuntime(  918): 	at android.app.LoadedApk$ReceiverDispatcher$Args.$r8$lambda$gDuJqgxY6Zb-ifyeubKeivTLAwk(Unknown Source:0)
+12-09 01:28:03.813 E/AndroidRuntime(  918): 	at android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0.run(Unknown Source:2)
+12-09 01:28:03.813 E/AndroidRuntime(  918): 	at android.os.Handler.handleCallback(Handler.java:958)
+12-09 01:28:03.813 E/AndroidRuntime(  918): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-09 01:28:03.813 E/AndroidRuntime(  918): 	at android.os.Looper.loopOnce(Looper.java:205)
+12-09 01:28:03.813 E/AndroidRuntime(  918): 	at android.os.Looper.loop(Looper.java:294)
+12-09 01:28:03.813 E/AndroidRuntime(  918): 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-09 01:28:03.813 E/AndroidRuntime(  918): 	at java.lang.reflect.Method.invoke(Native Method)
+12-09 01:28:03.813 E/AndroidRuntime(  918): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-09 01:28:03.813 E/AndroidRuntime(  918): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-09 01:28:03.813 E/AndroidRuntime(  918): Caused by: java.lang.NullPointerException: Attempt to read from field 'android.content.pm.ServiceInfo android.content.pm.ResolveInfo.serviceInfo' on a null object reference in method 'void com.android.systemui.recents.OverviewProxyService$2.onReceive(android.content.Context, android.content.Intent)'
+12-09 01:28:03.813 E/AndroidRuntime(  918): 	at com.android.systemui.recents.OverviewProxyService$2.onReceive(go/retraceme 19693c2b0a8439b7183751b64d60893829dbf56dc1e08e0669fc0cfc55754948:44)
+12-09 01:28:03.813 E/AndroidRuntime(  918): 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1802)
+12-09 01:28:03.813 E/AndroidRuntime(  918): 	... 10 more
+12-09 01:28:03.952 I/BlockstoreStorage( 1585): Clearing Blockstore Data for package com.subplay.muzik [CONTEXT service_id=258 ]
+12-09 01:28:05.452 D/AppWidgetServiceImpl(  549): Provider info from ComponentInfo{com.subplay.muzik/com.dogukan.muzik.player.SubPlayWidget} won't be persisted.
+12-09 01:28:07.678 I/AppsFilter(  549): interaction: PackageSetting{f13c5d6 com.subplay.muzik/10192} -> PackageSetting{a1cdee5 com.google.android.apps.messaging/10131} BLOCKED
+12-09 01:28:07.678 I/AppsFilter(  549): interaction: PackageSetting{f13c5d6 com.subplay.muzik/10192} -> PackageSetting{452ddba com.google.android.as/10128} BLOCKED
+12-09 01:28:07.678 I/AppsFilter(  549): interaction: PackageSetting{f13c5d6 com.subplay.muzik/10192} -> PackageSetting{eb3446b com.google.android.gm/10142} BLOCKED
+12-09 01:28:07.678 I/AppsFilter(  549): interaction: PackageSetting{f13c5d6 com.subplay.muzik/10192} -> PackageSetting{6eeebc8 com.google.android.contacts/10154} BLOCKED
+12-09 01:28:08.531 D/AppWidgetServiceImpl(  549): Provider info from ComponentInfo{com.subplay.muzik/com.dogukan.muzik.player.SubPlayWidget} won't be persisted.
+12-09 01:28:17.509 I/AppsFilter(  549): interaction: PackageSetting{30d2409 com.subplay.muzik/10192} -> PackageSetting{589460e com.google.android.contacts/10154} BLOCKED
+12-09 01:28:27.358 I/AppsFilter(  549): interaction: PackageSetting{30d2409 com.subplay.muzik/10192} -> PackageSetting{f0d6b78 com.google.android.contacts/10154} BLOCKED
+12-09 01:28:39.964 I/AppsFilter(  549): interaction: PackageSetting{30d2409 com.subplay.muzik/10192} -> PackageSetting{8793a61 com.google.android.contacts/10154} BLOCKED
+12-09 01:28:41.160 I/AppsFilter(  549): interaction: PackageSetting{30d2409 com.subplay.muzik/10192} -> PackageSetting{3051cd com.google.android.googlequicksearchbox/10132} BLOCKED
+12-09 01:28:41.383 D/AppWidgetServiceImpl(  549): Provider info from ComponentInfo{com.subplay.muzik/com.dogukan.muzik.player.SubPlayWidget} won't be persisted.
+12-09 01:28:42.826 D/AppWidgetServiceImpl(  549): Provider info from ComponentInfo{com.subplay.muzik/com.dogukan.muzik.player.SubPlayWidget} won't be persisted.
+12-09 01:28:47.207 I/AppsFilter(  549): interaction: PackageSetting{30d2409 com.subplay.muzik/10192} -> PackageSetting{c4717bb com.google.android.contacts/10154} BLOCKED
+12-09 01:28:57.217 I/AppsFilter(  549): interaction: PackageSetting{30d2409 com.subplay.muzik/10192} -> PackageSetting{47764b8 com.google.android.contacts/10154} BLOCKED
+12-09 01:29:02.794 D/AndroidRuntime( 6913): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-09 01:29:02.798 I/AndroidRuntime( 6913): Using default boot image
+12-09 01:29:02.798 I/AndroidRuntime( 6913): Leaving lock profiling enabled
+12-09 01:29:02.942 D/AndroidRuntime( 6913): Calling main entry com.android.commands.uiautomator.Launcher
+12-09 01:29:03.960 D/AndroidRuntime( 6913): Shutting down VM
+12-09 01:29:04.816 V/SplashScreenExceptionList(  549): SplashScreen checking exception for package com.subplay.muzik (target sdk:34) -> false
+12-09 01:29:04.817 V/WindowManagerShell( 5585): Transition requested: android.os.BinderProxy@b359b2e TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=12 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.subplay.muzik/com.dogukan.muzik.MainActivity } baseActivity=ComponentInfo{com.subplay.muzik/com.dogukan.muzik.MainActivity} topActivity=ComponentInfo{com.subplay.muzik/com.dogukan.muzik.MainActivity} origActivity=null realActivity=ComponentInfo{com.subplay.muzik/com.dogukan.muzik.MainActivity} numActivities=1 lastActiveTime=143698 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@eaf46cf} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{b4e685c com.dogukan.muzik.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-09 01:29:04.818 I/ActivityTaskManager(  549): START u0 {flg=0x10000000 cmp=com.subplay.muzik/com.dogukan.muzik.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-09 01:29:04.826 D/CoreBackPreview(  549): Window{3bd707b u0 Splash Screen com.subplay.muzik}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@60f36f1, mPriority=0, mIsAnimationCallback=false}
+12-09 01:29:04.832 I/ActivityManager(  549): Start proc 6936:com.subplay.muzik/u0a192 for next-top-activity {com.subplay.muzik/com.dogukan.muzik.MainActivity}
+12-09 01:29:04.969 V/WindowManager(  549): Sent Transition #12 createdAt=12-09 01:29:04.813 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=12 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.subplay.muzik/com.dogukan.muzik.MainActivity } baseActivity=ComponentInfo{com.subplay.muzik/com.dogukan.muzik.MainActivity} topActivity=ComponentInfo{com.subplay.muzik/com.dogukan.muzik.MainActivity} origActivity=null realActivity=ComponentInfo{com.subplay.muzik/com.dogukan.muzik.MainActivity} numActivities=1 lastActiveTime=143698 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{f4f7662 Task{8ac3ebd #12 type=standard A=10192:com.subplay.muzik}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{cb373f3 com.dogukan.muzik.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-09 01:29:04.969 V/WindowManager(  549):     info={id=12 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{f4f7662 Task{8ac3ebd #12 type=standard A=10192:com.subplay.muzik}}} m=OPEN f=NONE leash=Surface(name=Task=12)/@0xfcbfc44 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{6ae98b0 Task{ded3122 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xc40b88a sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-09 01:29:05.029 W/ziparchive( 6936): Unable to open '/data/app/~~0Fq2FK2BApFkMwVENNtKPw==/com.subplay.muzik-a9E2-ULfaCu9FpjXLHXUPw==/base.dm': No such file or directory
+12-09 01:29:05.029 W/ziparchive( 6936): Unable to open '/data/app/~~0Fq2FK2BApFkMwVENNtKPw==/com.subplay.muzik-a9E2-ULfaCu9FpjXLHXUPw==/base.dm': No such file or directory
+12-09 01:29:05.594 D/nativeloader( 6936): Configuring clns-6 for other apk /data/app/~~0Fq2FK2BApFkMwVENNtKPw==/com.subplay.muzik-a9E2-ULfaCu9FpjXLHXUPw==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~0Fq2FK2BApFkMwVENNtKPw==/com.subplay.muzik-a9E2-ULfaCu9FpjXLHXUPw==/lib/x86_64:/data/app/~~0Fq2FK2BApFkMwVENNtKPw==/com.subplay.muzik-a9E2-ULfaCu9FpjXLHXUPw==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.subplay.muzik
+12-09 01:29:05.601 V/GraphicsEnvironment( 6936): ANGLE GameManagerService for com.subplay.muzik: false
+12-09 01:29:05.601 V/GraphicsEnvironment( 6936): com.subplay.muzik is not listed in per-application setting
+12-09 01:29:05.777 D/ConnectivityService(  549): requestNetwork for uid/pid:10192/6936 activeRequest: null callbackRequest: 166 [NetworkRequest [ REQUEST id=167, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.subplay.muzik UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-09 01:29:05.786 D/WifiNetworkFactory(  549): got request NetworkRequest [ REQUEST id=167, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.subplay.muzik UnderlyingNetworks: Null] ]
+12-09 01:29:05.786 D/UntrustedWifiNetworkFactory(  549): got request NetworkRequest [ REQUEST id=167, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.subplay.muzik UnderlyingNetworks: Null] ]
+12-09 01:29:05.786 D/OemPaidWifiNetworkFactory(  549): got request NetworkRequest [ REQUEST id=167, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.subplay.muzik UnderlyingNetworks: Null] ]
+12-09 01:29:05.786 D/MultiInternetWifiNetworkFactory(  549): got request NetworkRequest [ REQUEST id=167, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.subplay.muzik UnderlyingNetworks: Null] ]
+12-09 01:29:06.040 D/CoreBackPreview(  549): Window{d072ed u0 com.subplay.muzik/com.dogukan.muzik.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@88a9db8, mPriority=0, mIsAnimationCallback=false}
+12-09 01:29:06.634 D/CarrierSvcBindHelper( 1146): onPackageModified: com.subplay.muzik
+12-09 01:29:06.652 D/AppWidgetServiceImpl(  549): Provider info from ComponentInfo{com.subplay.muzik/com.dogukan.muzik.player.SubPlayWidget} won't be persisted.
+12-09 01:29:06.666 I/AiAiEcho( 1855): AppFetcherImpl onPackageChanged com.subplay.muzik.
+12-09 01:29:06.668 I/AiAiEcho( 1855): AppIndexer Package:[com.subplay.muzik] UserProfile:[0] Enabled:[true].
+12-09 01:29:06.668 I/AiAiEcho( 1855): AppFetcherImplV2 updateApps package:[com.subplay.muzik], userId:[0], reason:[package is updated.].
+12-09 01:29:06.680 D/ImsResolver( 1146): maybeAddedImsService, packageName: com.subplay.muzik
+12-09 01:29:07.105 W/ziparchive(  549): Unable to open '/data/app/~~0Fq2FK2BApFkMwVENNtKPw==/com.subplay.muzik-a9E2-ULfaCu9FpjXLHXUPw==/base.dm': No such file or directory
+12-09 01:29:07.106 I/ActivityTaskManager(  549): Displayed com.subplay.muzik/com.dogukan.muzik.MainActivity for user 0: +2s295ms
+12-09 01:29:07.128 D/CoreBackPreview(  549): Window{3bd707b u0 Splash Screen com.subplay.muzik EXITING}: Setting back callback null
+12-09 01:29:07.129 W/InputManager-JNI(  549): Input channel object '3bd707b Splash Screen com.subplay.muzik (client)' was disposed without first being removed with the input manager!
+12-09 01:29:07.483 I/MediaSessionStack(  549): addSession to bottom of stack | record: com.subplay.muzik/androidx.media3.session.id. (userId=0)
+12-09 01:29:07.497 D/MediaPlayerList( 1118): onActiveSessionsChanged: controller: com.subplay.muzik
+12-09 01:29:07.497 I/MediaPlayerList( 1118): Adding wrapped media player: com.subplay.muzik at key: 2
+12-09 01:29:07.499 D/MediaPlayerList( 1118): onActiveSessionsChanged: controller: com.subplay.muzik
+12-09 01:29:07.500 I/MediaPlayerList( 1118): Adding wrapped media player: com.subplay.muzik at key: 2
+12-09 01:29:07.506 I/ImeTracker(  549): com.subplay.muzik:c93d5653: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-09 01:29:07.507 I/ImeTracker(  549): com.subplay.muzik:c93d5653: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-09 01:29:07.514 I/GoogleInputMethodService( 1675): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.subplay.muzik fieldId=0 fieldName=null extras=null}, false)
+12-09 01:29:07.760 W/ProcessStats(  549): Tracking association SourceState{145e240 com.subplay.muzik/10192 BTop #12093} whose proc state 2 is better than process ProcessState{1357efb com.google.android.gms.persistent/10125 pkg=com.google.android.gms} proc state 4 (206 skipped)
+12-09 01:29:11.739 D/ProfileInstaller( 6936): Installing profile for com.subplay.muzik
+12-09 01:29:12.906 D/AndroidRuntime( 7038): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-09 01:29:12.909 I/AndroidRuntime( 7038): Using default boot image
+12-09 01:29:12.909 I/AndroidRuntime( 7038): Leaving lock profiling enabled
+12-09 01:29:13.000 D/AndroidRuntime( 7038): Calling main entry com.android.commands.uiautomator.Launcher
+12-09 01:29:14.144 D/AndroidRuntime( 7038): Shutting down VM
+12-09 01:29:14.990 I/ActivityManager(  549): Force stopping com.subplay.muzik appid=10192 user=0: from pid 7057
+12-09 01:29:14.991 I/ActivityManager(  549): Killing 6936:com.subplay.muzik/u0a192 (adj 0): stop com.subplay.muzik due to from pid 7057
+12-09 01:29:14.992 W/ActivityTaskManager(  549): Force removing ActivityRecord{298e614 u0 com.subplay.muzik/com.dogukan.muzik.MainActivity t12 f}}: app died, no saved state
+12-09 01:29:14.992 V/WindowManagerShell( 5585): Transition requested: android.os.BinderProxy@f8adcbe TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=12 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.subplay.muzik/com.dogukan.muzik.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.subplay.muzik/com.dogukan.muzik.MainActivity} numActivities=0 lastActiveTime=143866 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@656111f} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-09 01:29:15.039 I/ImeTracker(  549): com.subplay.muzik:92bc5ba7: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-09 01:29:15.039 I/MediaSessionStack(  549): removeSession | record: com.subplay.muzik/androidx.media3.session.id. (userId=0)
+12-09 01:29:15.039 I/ImeTracker(  549): com.subplay.muzik:92bc5ba7: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-09 01:29:15.055 W/WindowManager(  549): Failed to deliver inset control state change to w=Window{d072ed u0 com.subplay.muzik/com.dogukan.muzik.MainActivity}
+12-09 01:29:15.057 I/WindowManager(  549): WIN DEATH: Window{d072ed u0 com.subplay.muzik/com.dogukan.muzik.MainActivity}
+12-09 01:29:15.057 W/InputManager-JNI(  549): Input channel object 'd072ed com.subplay.muzik/com.dogukan.muzik.MainActivity (client)' was disposed without first being removed with the input manager!
+12-09 01:29:15.071 V/ActivityManager(  549): Got obituary of 6936:com.subplay.muzik
+12-09 01:29:15.089 D/CarrierSvcBindHelper( 1146): onHandleForceStop: [com.subplay.muzik]
+12-09 01:29:15.231 V/WindowManager(  549): Sent Transition #13 createdAt=12-09 01:29:14.992 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=12 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.subplay.muzik/com.dogukan.muzik.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.subplay.muzik/com.dogukan.muzik.MainActivity} numActivities=0 lastActiveTime=143866 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{f4f7662 Task{8ac3ebd #12 type=standard A=10192:com.subplay.muzik}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-09 01:29:15.231 V/WindowManager(  549):     info={id=13 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{f4f7662 Task{8ac3ebd #12 type=standard A=10192:com.subplay.muzik}}} m=CLOSE f=NONE leash=Surface(name=Task=12)/@0xfcbfc44 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{6ae98b0 Task{ded3122 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xc40b88a sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{8adb8e3 token=android.os.Binder@7c4f912})/@0x1d08ae8 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-09 01:29:15.261 W/WindowManager(  549): Failed to deliver inset control state change to w=Window{d072ed u0 com.subplay.muzik/com.dogukan.muzik.MainActivity EXITING}
+12-09 01:29:15.291 W/WindowManager(  549): Exception thrown during dispatchAppVisibility Window{d072ed u0 com.subplay.muzik/com.dogukan.muzik.MainActivity EXITING}
+12-09 01:29:22.446 I/AppsFilter(  549): interaction: PackageSetting{f90074e com.subplay.muzik/10192} -> PackageSetting{6e1106f com.google.android.contacts/10154} BLOCKED
+12-09 01:29:23.273 V/SplashScreenExceptionList(  549): SplashScreen checking exception for package com.subplay.muzik (target sdk:34) -> false
+12-09 01:29:23.275 I/ActivityTaskManager(  549): START u0 {flg=0x10000000 cmp=com.subplay.muzik/com.dogukan.muzik.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-09 01:29:23.275 V/WindowManagerShell( 5585): Transition requested: android.os.BinderProxy@26aaad5 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=13 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.subplay.muzik/com.dogukan.muzik.MainActivity } baseActivity=ComponentInfo{com.subplay.muzik/com.dogukan.muzik.MainActivity} topActivity=ComponentInfo{com.subplay.muzik/com.dogukan.muzik.MainActivity} origActivity=null realActivity=ComponentInfo{com.subplay.muzik/com.dogukan.muzik.MainActivity} numActivities=1 lastActiveTime=162156 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@d35d2ea} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{12a49db com.dogukan.muzik.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-09 01:29:23.286 I/ActivityManager(  549): Start proc 7151:com.subplay.muzik/u0a192 for next-top-activity {com.subplay.muzik/com.dogukan.muzik.MainActivity}
+12-09 01:29:23.297 D/CoreBackPreview(  549): Window{da49a00 u0 Splash Screen com.subplay.muzik}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@f7d09df, mPriority=0, mIsAnimationCallback=false}
+12-09 01:29:23.423 W/ziparchive( 7151): Unable to open '/data/app/~~0Fq2FK2BApFkMwVENNtKPw==/com.subplay.muzik-a9E2-ULfaCu9FpjXLHXUPw==/base.dm': No such file or directory
+12-09 01:29:23.423 W/ziparchive( 7151): Unable to open '/data/app/~~0Fq2FK2BApFkMwVENNtKPw==/com.subplay.muzik-a9E2-ULfaCu9FpjXLHXUPw==/base.dm': No such file or directory
+12-09 01:29:23.425 V/WindowManager(  549): Sent Transition #14 createdAt=12-09 01:29:23.270 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=13 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.subplay.muzik/com.dogukan.muzik.MainActivity } baseActivity=ComponentInfo{com.subplay.muzik/com.dogukan.muzik.MainActivity} topActivity=ComponentInfo{com.subplay.muzik/com.dogukan.muzik.MainActivity} origActivity=null realActivity=ComponentInfo{com.subplay.muzik/com.dogukan.muzik.MainActivity} numActivities=1 lastActiveTime=162156 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{37ba918 Task{22d8894 #13 type=standard A=10192:com.subplay.muzik}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{9bc7f71 com.dogukan.muzik.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-09 01:29:23.425 V/WindowManager(  549):     info={id=14 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{37ba918 Task{22d8894 #13 type=standard A=10192:com.subplay.muzik}}} m=OPEN f=NONE leash=Surface(name=Task=13)/@0xf8ee68a sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{6ae98b0 Task{ded3122 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xc40b88a sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-09 01:29:23.947 D/nativeloader( 7151): Configuring clns-6 for other apk /data/app/~~0Fq2FK2BApFkMwVENNtKPw==/com.subplay.muzik-a9E2-ULfaCu9FpjXLHXUPw==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~0Fq2FK2BApFkMwVENNtKPw==/com.subplay.muzik-a9E2-ULfaCu9FpjXLHXUPw==/lib/x86_64:/data/app/~~0Fq2FK2BApFkMwVENNtKPw==/com.subplay.muzik-a9E2-ULfaCu9FpjXLHXUPw==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.subplay.muzik
+12-09 01:29:23.954 V/GraphicsEnvironment( 7151): ANGLE GameManagerService for com.subplay.muzik: false
+12-09 01:29:23.954 V/GraphicsEnvironment( 7151): com.subplay.muzik is not listed in per-application setting
+12-09 01:29:24.382 D/CoreBackPreview(  549): Window{1da6463 u0 com.subplay.muzik/com.dogukan.muzik.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@e2dfcdb, mPriority=0, mIsAnimationCallback=false}
+12-09 01:29:25.678 W/ziparchive(  549): Unable to open '/data/app/~~0Fq2FK2BApFkMwVENNtKPw==/com.subplay.muzik-a9E2-ULfaCu9FpjXLHXUPw==/base.dm': No such file or directory
+12-09 01:29:25.679 I/ActivityTaskManager(  549): Displayed com.subplay.muzik/com.dogukan.muzik.MainActivity for user 0: +2s409ms
+12-09 01:29:25.711 D/CoreBackPreview(  549): Window{da49a00 u0 Splash Screen com.subplay.muzik EXITING}: Setting back callback null
+12-09 01:29:25.712 W/InputManager-JNI(  549): Input channel object 'da49a00 Splash Screen com.subplay.muzik (client)' was disposed without first being removed with the input manager!
+12-09 01:29:25.928 I/MediaSessionStack(  549): addSession to bottom of stack | record: com.subplay.muzik/androidx.media3.session.id. (userId=0)
+12-09 01:29:25.946 D/MediaPlayerList( 1118): onActiveSessionsChanged: controller: com.subplay.muzik
+12-09 01:29:25.948 D/MediaPlayerList( 1118): onActiveSessionsChanged: controller: com.subplay.muzik
+12-09 01:29:25.954 I/ImeTracker(  549): com.subplay.muzik:34acf2ee: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-09 01:29:25.954 I/ImeTracker(  549): com.subplay.muzik:34acf2ee: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-09 01:29:25.959 I/GoogleInputMethodService( 1675): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.subplay.muzik fieldId=0 fieldName=null extras=null}, false)
+12-09 01:29:30.005 D/ProfileInstaller( 7151): Installing profile for com.subplay.muzik
+12-09 01:29:32.464 I/AppsFilter(  549): interaction: PackageSetting{2ce455d com.subplay.muzik/10192} -> PackageSetting{de40ed2 com.google.android.contacts/10154} BLOCKED
+12-09 01:29:33.372 D/AndroidRuntime( 7229): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-09 01:29:33.376 I/AndroidRuntime( 7229): Using default boot image
+12-09 01:29:33.376 I/AndroidRuntime( 7229): Leaving lock profiling enabled
+12-09 01:29:33.459 D/AndroidRuntime( 7229): Calling main entry com.android.commands.uiautomator.Launcher
+12-09 01:29:34.727 D/AndroidRuntime( 7229): Shutting down VM
+12-09 01:29:35.627 D/AndroidRuntime( 7261): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-09 01:29:35.631 I/AndroidRuntime( 7261): Using default boot image
+12-09 01:29:35.631 I/AndroidRuntime( 7261): Leaving lock profiling enabled
+12-09 01:29:35.726 D/AndroidRuntime( 7261): Calling main entry com.android.commands.uiautomator.Launcher
+12-09 01:29:36.862 D/AndroidRuntime( 7261): Shutting down VM
+12-09 01:29:39.840 D/AndroidRuntime( 7286): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-09 01:29:39.844 I/AndroidRuntime( 7286): Using default boot image
+12-09 01:29:39.844 I/AndroidRuntime( 7286): Leaving lock profiling enabled
+12-09 01:29:39.931 D/AndroidRuntime( 7286): Calling main entry com.android.commands.uiautomator.Launcher
+12-09 01:29:41.222 D/AndroidRuntime( 7286): Shutting down VM
+12-09 01:29:43.709 D/AndroidRuntime( 7329): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-09 01:29:43.713 I/AndroidRuntime( 7329): Using default boot image
+12-09 01:29:43.713 I/AndroidRuntime( 7329): Leaving lock profiling enabled
+12-09 01:29:43.800 D/AndroidRuntime( 7329): Calling main entry com.android.commands.uiautomator.Launcher
+12-09 01:29:44.930 D/AndroidRuntime( 7329): Shutting down VM
+12-09 01:29:47.411 D/AndroidRuntime( 7354): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-09 01:29:47.415 I/AndroidRuntime( 7354): Using default boot image
+12-09 01:29:47.415 I/AndroidRuntime( 7354): Leaving lock profiling enabled
+12-09 01:29:47.502 D/AndroidRuntime( 7354): Calling main entry com.android.commands.uiautomator.Launcher
+12-09 01:29:48.601 D/AndroidRuntime( 7354): Shutting down VM
+12-09 01:29:51.040 D/AndroidRuntime( 7380): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-09 01:29:51.044 I/AndroidRuntime( 7380): Using default boot image
+12-09 01:29:51.044 I/AndroidRuntime( 7380): Leaving lock profiling enabled
+12-09 01:29:51.130 D/AndroidRuntime( 7380): Calling main entry com.android.commands.uiautomator.Launcher
+12-09 01:29:52.223 D/AndroidRuntime( 7380): Shutting down VM
+12-09 01:29:54.682 D/AndroidRuntime( 7404): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-09 01:29:54.686 I/AndroidRuntime( 7404): Using default boot image
+12-09 01:29:54.686 I/AndroidRuntime( 7404): Leaving lock profiling enabled
+12-09 01:29:54.774 D/AndroidRuntime( 7404): Calling main entry com.android.commands.uiautomator.Launcher
+12-09 01:29:55.867 D/AndroidRuntime( 7404): Shutting down VM
+12-09 01:29:58.322 D/AndroidRuntime( 7429): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-09 01:29:58.326 I/AndroidRuntime( 7429): Using default boot image
+12-09 01:29:58.326 I/AndroidRuntime( 7429): Leaving lock profiling enabled
+12-09 01:29:58.413 D/AndroidRuntime( 7429): Calling main entry com.android.commands.uiautomator.Launcher
+12-09 01:29:59.496 D/AndroidRuntime( 7429): Shutting down VM
+12-09 01:30:01.931 D/AndroidRuntime( 7453): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-09 01:30:01.935 I/AndroidRuntime( 7453): Using default boot image
+12-09 01:30:01.935 I/AndroidRuntime( 7453): Leaving lock profiling enabled
+12-09 01:30:02.024 D/AndroidRuntime( 7453): Calling main entry com.android.commands.uiautomator.Launcher
+12-09 01:30:03.097 D/AndroidRuntime( 7453): Shutting down VM
+12-09 01:30:05.526 D/AndroidRuntime( 7477): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-09 01:30:05.530 I/AndroidRuntime( 7477): Using default boot image
+12-09 01:30:05.530 I/AndroidRuntime( 7477): Leaving lock profiling enabled
+12-09 01:30:05.615 D/AndroidRuntime( 7477): Calling main entry com.android.commands.uiautomator.Launcher
+12-09 01:30:06.697 D/AndroidRuntime( 7477): Shutting down VM
+12-09 01:30:09.103 D/AndroidRuntime( 7501): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-09 01:30:09.107 I/AndroidRuntime( 7501): Using default boot image
+12-09 01:30:09.107 I/AndroidRuntime( 7501): Leaving lock profiling enabled
+12-09 01:30:09.204 D/AndroidRuntime( 7501): Calling main entry com.android.commands.uiautomator.Launcher
+12-09 01:30:10.277 D/AndroidRuntime( 7501): Shutting down VM
+12-09 01:30:11.477 D/AndroidRuntime( 7525): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-09 01:30:11.481 I/AndroidRuntime( 7525): Using default boot image
+12-09 01:30:11.481 I/AndroidRuntime( 7525): Leaving lock profiling enabled
+12-09 01:30:11.575 D/AndroidRuntime( 7525): Calling main entry com.android.commands.uiautomator.Launcher
+12-09 01:30:12.653 D/AndroidRuntime( 7525): Shutting down VM
+12-09 01:30:33.904 D/AndroidRuntime( 7575): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-09 01:30:33.908 I/AndroidRuntime( 7575): Using default boot image
+12-09 01:30:33.908 I/AndroidRuntime( 7575): Leaving lock profiling enabled
+12-09 01:30:34.007 D/AndroidRuntime( 7575): Calling main entry com.android.commands.uiautomator.Launcher
+12-09 01:30:35.097 D/AndroidRuntime( 7575): Shutting down VM
+12-09 01:30:35.997 D/AndroidRuntime( 7594): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-09 01:30:36.000 I/AndroidRuntime( 7594): Using default boot image
+12-09 01:30:36.000 I/AndroidRuntime( 7594): Leaving lock profiling enabled
+12-09 01:30:36.089 D/AndroidRuntime( 7594): Calling main entry com.android.commands.uiautomator.Launcher
+12-09 01:30:37.163 D/AndroidRuntime( 7594): Shutting down VM
+12-09 01:30:38.162 D/CoreBackPreview(  549): Window{5d4e8e5 u0 com.subplay.muzik/com.dogukan.muzik.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@d277647, mPriority=0, mIsAnimationCallback=false}
+12-09 01:30:38.557 I/ImeTracker(  549): com.subplay.muzik:ff8176f9: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-09 01:30:38.557 I/ImeTracker(  549): com.subplay.muzik:ff8176f9: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-09 01:30:38.580 I/GoogleInputMethodService( 1675): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.subplay.muzik fieldId=0 fieldName=null extras=null}, false)
+12-09 01:30:40.109 D/AndroidRuntime( 7619): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-09 01:30:40.113 I/AndroidRuntime( 7619): Using default boot image
+12-09 01:30:40.113 I/AndroidRuntime( 7619): Leaving lock profiling enabled
+12-09 01:30:40.200 D/AndroidRuntime( 7619): Calling main entry com.android.commands.uiautomator.Launcher
+12-09 01:30:41.240 D/AndroidRuntime( 7619): Shutting down VM
+12-09 01:30:42.158 I/GoogleInputMethodService( 1675): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x2(Number) imeOptions=0x2000006 privateImeOptions=null actionName=DONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.subplay.muzik fieldId=-1 fieldName=null extras=Bundle[mParcelledData.dataSize=404]}, false)
+12-09 01:30:42.160 I/ImeTracker( 7151): com.subplay.muzik:8bd7428b: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT_BY_INSETS_API
+12-09 01:30:42.160 I/GoogleInputMethodService( 1675): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x2(Number) imeOptions=0x2000006 privateImeOptions=null actionName=DONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.subplay.muzik fieldId=-1 fieldName=null extras=Bundle[mParcelledData.dataSize=404]}, true)
+12-09 01:30:42.167 I/GoogleInputMethodService( 1675): GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0x2(Number) imeOptions=0x2000006 privateImeOptions=null actionName=DONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=null label=null packageName=com.subplay.muzik fieldId=-1 fieldName=null extras=Bundle[{android.support.text.emoji.emojiCompat_metadataVersion=9, androidx.core.view.inputmethod.EditorInfoCompat.STYLUS_HANDWRITING_ENABLED=true, android.support.text.emoji.emojiCompat_replaceAll=false}]}, false)
+12-09 01:30:42.191 I/ImeTracker( 7151): com.subplay.muzik:aefd97c9: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-09 01:30:42.267 I/ImeTracker(  549): com.subplay.muzik:8bd7428b: onFailed at PHASE_WM_SHOW_IME_RUNNER
+12-09 01:30:42.515 D/CoreBackPreview(  549): Window{5d4e8e5 u0 com.subplay.muzik/com.dogukan.muzik.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@9082a5, mPriority=0, mIsAnimationCallback=false}
+12-09 01:30:43.657 I/ImeTracker( 7151): com.subplay.muzik:aefd97c9: onShown
+12-09 01:30:45.663 D/AndroidRuntime( 7672): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-09 01:30:45.667 I/AndroidRuntime( 7672): Using default boot image
+12-09 01:30:45.667 I/AndroidRuntime( 7672): Leaving lock profiling enabled
+12-09 01:30:45.760 D/AndroidRuntime( 7672): Calling main entry com.android.commands.uiautomator.Launcher
+12-09 01:30:46.807 D/AndroidRuntime( 7672): Shutting down VM
+12-09 01:30:55.719 D/CoreBackPreview(  549): Window{5d4e8e5 u0 com.subplay.muzik/com.dogukan.muzik.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@9925856, mPriority=0, mIsAnimationCallback=false}
+12-09 01:30:55.719 D/CoreBackPreview(  549): Window{5d4e8e5 u0 com.subplay.muzik/com.dogukan.muzik.MainActivity}: Setting back callback null
+12-09 01:30:55.745 W/InputManager-JNI(  549): Input channel object '5d4e8e5 com.subplay.muzik/com.dogukan.muzik.MainActivity (client)' was disposed without first being removed with the input manager!
+12-09 01:30:55.795 D/CoreBackPreview(  549): Window{36aed8a u0 com.subplay.muzik/com.dogukan.muzik.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@861cd3a, mPriority=0, mIsAnimationCallback=false}
+12-09 01:30:56.040 I/ImeTracker( 7151): com.subplay.muzik:1169c39b: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-09 01:30:56.041 I/ImeTracker( 7151): com.subplay.muzik:1169c39b: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-09 01:30:56.182 I/ImeTracker(  549): com.subplay.muzik:711e5506: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-09 01:30:56.185 I/ImeTracker(  549): com.subplay.muzik:711e5506: onFailed at PHASE_WM_HAS_IME_INSETS_CONTROL_TARGET
+12-09 01:30:56.189 I/GoogleInputMethodService( 1675): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.subplay.muzik fieldId=0 fieldName=null extras=null}, false)
+12-09 01:31:27.767 D/AndroidRuntime( 7716): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-09 01:31:27.771 I/AndroidRuntime( 7716): Using default boot image
+12-09 01:31:27.771 I/AndroidRuntime( 7716): Leaving lock profiling enabled
+12-09 01:31:27.871 D/AndroidRuntime( 7716): Calling main entry com.android.commands.uiautomator.Launcher
+12-09 01:31:28.905 D/AndroidRuntime( 7716): Shutting down VM
+12-09 01:31:30.277 D/AndroidRuntime( 7741): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-09 01:31:30.281 I/AndroidRuntime( 7741): Using default boot image
+12-09 01:31:30.281 I/AndroidRuntime( 7741): Leaving lock profiling enabled
+12-09 01:31:30.379 D/AndroidRuntime( 7741): Calling main entry com.android.commands.uiautomator.Launcher
+12-09 01:31:31.406 D/AndroidRuntime( 7741): Shutting down VM
+12-09 01:31:34.617 D/CoreBackPreview(  549): Window{36aed8a u0 com.subplay.muzik/com.dogukan.muzik.MainActivity}: Setting back callback null
+12-09 01:31:34.622 W/InputManager-JNI(  549): Input channel object '36aed8a com.subplay.muzik/com.dogukan.muzik.MainActivity (client)' was disposed without first being removed with the input manager!
+12-09 01:31:34.653 I/ImeTracker(  549): com.subplay.muzik:b7087d5d: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-09 01:31:34.653 I/ImeTracker(  549): com.subplay.muzik:b7087d5d: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-09 01:31:34.655 I/GoogleInputMethodService( 1675): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.subplay.muzik fieldId=0 fieldName=null extras=null}, false)
+12-09 01:31:43.034 D/AndroidRuntime( 7794): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-09 01:31:43.038 I/AndroidRuntime( 7794): Using default boot image
+12-09 01:31:43.038 I/AndroidRuntime( 7794): Leaving lock profiling enabled
+12-09 01:31:43.138 D/AndroidRuntime( 7794): Calling main entry com.android.commands.uiautomator.Launcher
+12-09 01:31:44.222 D/AndroidRuntime( 7794): Shutting down VM
+12-09 01:31:45.158 D/AndroidRuntime( 7813): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-09 01:31:45.162 I/AndroidRuntime( 7813): Using default boot image
+12-09 01:31:45.162 I/AndroidRuntime( 7813): Leaving lock profiling enabled
+12-09 01:31:45.252 D/AndroidRuntime( 7813): Calling main entry com.android.commands.uiautomator.Launcher
+12-09 01:31:46.326 D/AndroidRuntime( 7813): Shutting down VM

@@ -1,0 +1,25 @@
+bilgisayar şarkı sayısı: 10
+ - Masaüstü Sanatçı - Bilgisayar Şarkısı 1 | dosya: pc0.wav
+ - Masaüstü Sanatçı - Bilgisayar Şarkısı 2 | dosya: pc1.wav
+ - Taylor Swift - Sarki A | dosya: Taylor Swift - Sarki A.wav
+ - Tarkan - Sarki B | dosya: Tarkan - Sarki B.wav
+ - Drake - Sarki C | dosya: Drake - Sarki C.wav
+ - Billie Eilish - Sarki D | dosya: Billie Eilish - Sarki D.wav
+ - Manifest - Tralala | dosya: Manifest - Tralala.wav
+ - Murray Gold - Tram Yolu | dosya: Murray Gold - Tram Yolu.wav
+ - Sezen Aksu - Sarki G | dosya: Sezen Aksu - Sarki G.wav
+ - Duman - Sarki H | dosya: Duman - Sarki H.wav
+liste: Beğendiklerim ['pc0']
+total 31280
+drwxr-xr-x  2 runner runner    4096 Dec  9 01:30 .
+drwxr-xr-x 11 runner runner    4096 Dec  9 01:27 ..
+-rw-r--r--  1 runner runner 3840044 Dec  9 01:30 Billie Eilish - Sarki D.wav
+-rw-r--r--  1 runner runner 3840044 Dec  9 01:30 Drake - Sarki C.wav
+-rw-r--r--  1 runner runner 3840044 Dec  9 01:30 Duman - Sarki H.wav
+-rw-r--r--  1 runner runner 3840044 Dec  9 01:30 Manifest - Tralala.wav
+-rw-r--r--  1 runner runner 3840044 Dec  9 01:30 Murray Gold - Tram Yolu.wav
+-rw-r--r--  1 runner runner 3840044 Dec  9 01:30 Sezen Aksu - Sarki G.wav
+-rw-r--r--  1 runner runner 3840044 Dec  9 01:30 Tarkan - Sarki B.wav
+-rw-r--r--  1 runner runner 3840044 Dec  9 01:30 Taylor Swift - Sarki A.wav
+-rw-r--r--  1 runner runner  640044 Dec  9 01:27 pc0.wav
+-rw-r--r--  1 runner runner  640044 Dec  9 01:27 pc1.wav
