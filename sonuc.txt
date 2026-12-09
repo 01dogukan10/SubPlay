@@ -1,0 +1,25 @@
+çalan: Gülümse
+el sıkışma: 1 [{'op': 0, 'v': 1, 'client_id': '111122223333'}]
+  -> null
+  -> {"assets": {"small_image": "https://raw.githubusercontent.com/01dogukan10/SubPlay/main/desktop/src/main/resources/ikon.png", "small_text": "SubPlay", "large_image": "https://raw.githubusercontent.com/01dogukan10/SubPlay/main/desktop/src/main/resources/ikon.png", "large_text": "Test Albümü"}, "timestamps": {"start": 1796857825943, "end": 1796857885943}, "details": "Gülümse", "state": "Sezen Aksu", 
+  -> null
+  -> {"assets": {"small_image": "https://raw.githubusercontent.com/01dogukan10/SubPlay/main/desktop/src/main/resources/ikon.png", "small_text": "SubPlay", "large_image": "https://raw.githubusercontent.com/01dogukan10/SubPlay/main/desktop/src/main/resources/ikon.png", "large_text": "Test Albümü"}, "timestamps": {"start": 1796857831894, "end": 1796857891894}, "details": "Gülümse", "state": "Sezen Aksu", 
+DISCORD TAMAM
+mini açıkken görünen pencereler:
+  SubPlay mini Window 4194361   Position: 876,660 (screen: 0)   Geometry: 380x116 
+mini çal/duraklat: Playing -> Paused
+büyüt sonrası mini: 0, ana: 1
+ikinci açılış çıkış=0
+gelen liste: [{'cover': '', 'kaynak': '', 'trackIds': ['t0', '283fea08-b82a-47ce-bff9-638b293ec87d', 't2'], 'name': 'Arkadaştan Gelen', 'id': 'a8668eb9-5329-47ac-a399-abb2c25232ed'}]
+EKLEME TAMAM
+python çözdü: {'a': 'Deneme ğüşıöç 🎵', 's': [['Tarkan', 'Şımarık', 'dQw4w9WgXcQ'], ['Duman', 'Bu Akşam']], 'v': 1}
+KODLAMA TAMAM
+kayıt dosyası:
+[Desktop Entry]
+Type=Application
+Name=SubPlay
+Exec="/home/runner/work/SubPlay/SubPlay/desktop/build/compose/binaries/main/app/SubPlay/bin/SubPlay" %u
+Terminal=false
+NoDisplay=true
+MimeType=x-scheme-handler/subplay;
+xdg-mime: subplay-baglanti.desktop
