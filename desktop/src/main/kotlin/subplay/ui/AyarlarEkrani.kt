@@ -51,6 +51,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import subplay.Ayarlar
+import subplay.Discord
+import subplay.Lastfm
 import subplay.Esitleme
 import subplay.Guncelleme
 import subplay.Kutuphane
@@ -155,6 +157,8 @@ fun AyarlarEkrani() {
 
         AyarBolumu("Spotify") { SpotifyAyari() }
 
+        if (Discord.UYGULAMA_ID.isNotBlank() || Lastfm.hazir) AyarBolumu("Discord ve Last.fm") { PaylasimAyari() }
+
         AyarBolumu("İndirme") {
             Text("Müzik klasörü", fontWeight = FontWeight.Medium)
             Text(Yollar.muzik.absolutePath, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -216,7 +220,7 @@ fun AyarlarEkrani() {
         AyarBolumu("Hakkında") {
             Text("Veriler: ${Yollar.veri.absolutePath}", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
             Text("Ses oynatıcı: ${Mpv.bul()?.path ?: "bulunamadı"}", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
-            Text("Klavye: Boşluk çal/duraklat · Ctrl+→/← sonraki/önceki · Ctrl+F ara · Ctrl+L sözler · Ctrl+Q sıra",
+            Text("Klavye: Boşluk çal/duraklat · Ctrl+→/← sonraki/önceki · Ctrl+F ara · Ctrl+L sözler · Ctrl+Q sıra · Ctrl+M mini oynatıcı",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
             TextButton({ webAc("https://github.com/01dogukan10/SubPlay") }) { Text("GitHub sayfası") }
         }
@@ -408,6 +412,33 @@ fun SpotifyAyari() {
         }
     }
     hata?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+}
+
+@Composable
+fun PaylasimAyari() {
+    val discord by Ayarlar.discord.collectAsState()
+    val oturum by Ayarlar.lastfmOturum.collectAsState()
+    val kullanici by Ayarlar.lastfmKullanici.collectAsState()
+    val lastfmAcik by Ayarlar.lastfmAcik.collectAsState()
+    val durum by Lastfm.girisDurumu.collectAsState()
+    if (Discord.UYGULAMA_ID.isNotBlank())
+        AyarSatiri("Discord'da göster", "Discord açıkken arkadaşların ne dinlediğini görür", discord) { Ayarlar.discord.value = it; Ayarlar.kaydet() }
+    if (!Lastfm.hazir) return
+    Text("Last.fm", fontWeight = FontWeight.Medium, modifier = Modifier.padding(start = 8.dp, top = 10.dp))
+    if (oturum.isNotBlank()) {
+        AyarSatiri("Dinlediklerimi Last.fm'e kaydet", "Hesap: $kullanici", lastfmAcik) { Ayarlar.lastfmAcik.value = it; Ayarlar.kaydet() }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(start = 8.dp)) {
+            TextButton({ webAc("https://www.last.fm/user/$kullanici") }) { Text("Profilimi aç") }
+            TextButton({ Lastfm.cikisYap() }) { Text("Çıkış yap") }
+        }
+    } else {
+        Text("Giriş yaparsan dinlediğin şarkılar Last.fm hesabına da kaydedilir. İnternet yokken dinlediklerin sonra gönderilir.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 8.dp, top = 6.dp)) {
+            Button({ Lastfm.girisYap(::webAc) }) { Text("Last.fm ile giriş yap") }
+            durum?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 8.dp)) }
+        }
+    }
 }
 
 private fun boyut(b: Long): String = when {

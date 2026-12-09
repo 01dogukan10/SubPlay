@@ -39,6 +39,7 @@ import androidx.compose.material.icons.filled.Lyrics
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.QueueMusic
+import androidx.compose.material.icons.filled.PictureInPictureAlt
 import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.RepeatOne
@@ -216,6 +217,7 @@ fun CalarCubugu(onRenk: (Color) -> Unit) {
                 IconButton({ Ayarlar.panel.value = if (panel == "sira") "" else "sira" }) {
                     Icon(Icons.Default.QueueMusic, "Sıra", tint = if (panel == "sira") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+                IconButton(::miniDegistir) { Icon(Icons.Default.PictureInPictureAlt, "Mini oynatıcı (Ctrl+M)", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                 var onceki by remember { mutableStateOf(80) }
                 IconButton({ if (ses > 0) { onceki = ses; Oynatici.sesAyarla(0) } else Oynatici.sesAyarla(onceki.coerceAtLeast(10)) }) {
                     Icon(when { ses == 0 -> Icons.Default.VolumeOff; ses < 50 -> Icons.Default.VolumeDown; else -> Icons.Default.VolumeUp }, "Ses")

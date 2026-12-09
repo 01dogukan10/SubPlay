@@ -90,7 +90,11 @@ object Tepsi {
 
     // Menü: kimlik -> (yazı, iş)
     private fun ogeler(): List<Triple<Int, String, (() -> Unit)?>> = listOf(
-        Triple(1, if (pencereGorunur.value) "Pencereyi gizle" else "SubPlay'i göster", { pencereGorunur.value = !pencereGorunur.value; if (pencereGorunur.value) gosterIstegi.value++ }),
+        Triple(1, if (pencereGorunur.value) "Pencereyi gizle" else "SubPlay'i göster", {
+            if (subplay.ui.miniAcik.value) subplay.ui.miniDegistir()
+            else { pencereGorunur.value = !pencereGorunur.value; if (pencereGorunur.value) gosterIstegi.value++ }
+        }),
+        Triple(8, if (subplay.ui.miniAcik.value) "Mini oynatıcıyı kapat" else "Mini oynatıcı", { subplay.ui.miniDegistir() }),
         Triple(2, "", null),
         Triple(3, if (Oynatici.caliyor.value) "Duraklat" else "Çal", { Oynatici.oynatDuraklat() }),
         Triple(4, "Sonraki", { Oynatici.sonraki() }),

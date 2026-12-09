@@ -152,6 +152,8 @@ fun main() {
     Kutuphane.acilistaYenile()
     Guncelleme.zamanla()
     Mpris.baslat()
+    Discord.baslat()
+    Lastfm.baslat()
     Tepsi.baslat()
     MedyaTuslari.baslat()
     arkaPlan.launch { runCatching { Ytdlp.hazirla(); Ytdlp.gerekirseGuncelle() } }
@@ -174,8 +176,9 @@ fun main() {
         val caliyor by Oynatici.caliyor.collectAsState()
         val simdi by Oynatici.simdi.collectAsState()
         val tepsiKapat by Ayarlar.trayKapat.collectAsState()
+        val mini by subplay.ui.miniAcik.collectAsState()
         LaunchedEffect(Unit) { Mpris.pencereyiGoster = { gosterIstegi.value++ } }
-        LaunchedEffect(Unit) { gosterIstegi.collect { if (it > 0) { pencereGorunur.value = true; durum.isMinimized = false } } }
+        LaunchedEffect(Unit) { gosterIstegi.collect { if (it > 0) { subplay.ui.miniAcik.value = false; pencereGorunur.value = true; durum.isMinimized = false } } }
 
         fun cikis() {
             runCatching {
@@ -183,7 +186,7 @@ fun main() {
                     .put("x", durum.position.x.value.toInt()).put("y", durum.position.y.value.toInt())
                     .put("buyuk", durum.placement == WindowPlacement.Maximized).toString()
             }
-            Oynatici.kapat(); PodcastRepo.kaydetSimdi(); Ayarlar.kaydet(); Esitleme.durdur(); MedyaTuslari.durdur(); Mpris.durdur(); Tepsi.durdur()
+            Oynatici.kapat(); PodcastRepo.kaydetSimdi(); Ayarlar.kaydet(); Esitleme.durdur(); MedyaTuslari.durdur(); Mpris.durdur(); Discord.durdur(); Tepsi.durdur()
             exitApplication()
         }
         LaunchedEffect(Unit) { cikisIstegi.collect { if (it) cikis() } }
@@ -194,7 +197,8 @@ fun main() {
                 tooltip = simdi?.let { "${it.baslik} — ${it.sanatci}" } ?: "SubPlay",
                 onAction = { gosterIstegi.value++ },
                 menu = {
-                    Item("SubPlay'i göster", onClick = { gosterIstegi.value++ })
+                    Item("SubPlay'i göster", onClick = { if (subplay.ui.miniAcik.value) subplay.ui.miniDegistir() else gosterIstegi.value++ })
+                    Item(if (mini) "Mini oynatıcıyı kapat" else "Mini oynatıcı", onClick = { subplay.ui.miniDegistir() })
                     Separator()
                     Item(if (caliyor) "Duraklat" else "Çal", onClick = { Oynatici.oynatDuraklat() })
                     Item("Sonraki", onClick = { Oynatici.sonraki() })
@@ -219,6 +223,7 @@ fun main() {
             LaunchedEffect(istek) { if (istek > 0) { kotlinx.coroutines.delay(150); window.toFront(); window.requestFocus() } }
             SubPlayTema { AnaEkran() }
         }
+        if (mini) subplay.ui.MiniOynaticiPenceresi(ikon)
     }
 }
 
@@ -230,6 +235,7 @@ private fun kisayol(e: KeyEvent): Boolean {
         e.isCtrlPressed && e.key == Key.DirectionLeft -> { Oynatici.onceki(); true }
         e.isCtrlPressed && e.key == Key.F -> { genelAramaOdak.value++; true }
         e.isCtrlPressed && e.key == Key.L -> { Ayarlar.panel.value = if (Ayarlar.panel.value == "soz") "" else "soz"; true }
+        e.isCtrlPressed && e.key == Key.M -> { subplay.ui.miniDegistir(); true }
         e.isCtrlPressed && e.key == Key.Q -> { Ayarlar.panel.value = if (Ayarlar.panel.value == "sira") "" else "sira"; true }
         e.isCtrlPressed && e.key == Key.DirectionUp -> { Oynatici.sesAyarla(Ayarlar.ses.value + 5); true }
         e.isCtrlPressed && e.key == Key.DirectionDown -> { Oynatici.sesAyarla(Ayarlar.ses.value - 5); true }

@@ -105,6 +105,12 @@ object Ayarlar {
     val kalite = s("kalite", "normal") // dusuk | normal | yuksek
     val gecisSn = i("gecis_sn", 0)
     val dengeleme = b("dengeleme", false)
+    val discord = b("discord", true)
+    val miniUstte = b("mini_ustte", true)
+    val miniKonum = s("mini_konum", "")
+    val lastfmOturum = s("lastfm_oturum", "")
+    val lastfmKullanici = s("lastfm_kullanici", "")
+    val lastfmAcik = b("lastfm_acik", true)
     val spotifyClientId = s("spotify_client_id", "")
     val spotifyErisim = s("spotify_erisim", "")
     val spotifyYenileme = s("spotify_yenileme", "")

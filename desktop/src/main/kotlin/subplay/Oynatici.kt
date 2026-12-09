@@ -252,6 +252,7 @@ object Oynatici {
     private fun simdikiniBitir() {
         val o = _simdi.value ?: return
         if (!Ayarlar.gizli.value && dinlenenMs > 0) Istatistik.kaydet(o.medyaId, dinlemeBasi, dinlenenMs)
+        runCatching { Lastfm.dinlendi(o, dinlemeBasi, dinlenenMs, _sure.value) }
         if (o.tur == Tur.BOLUM && basladi) PodcastRepo.konumKaydet(o.bolumId!!, _konum.value, _sure.value, hemen = true)
         dinlenenMs = 0
     }
